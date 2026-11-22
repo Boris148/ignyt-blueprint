@@ -387,8 +387,8 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <div class="toast" id="toast"></div>
 <div class="pop" id="updPop" hidden style="z-index:95"><div class="ppc"><div class="ppk">App update</div>
   <div style="font-size:44px;margin-top:10px">✨</div><div class="ppt">A new update is ready</div>
-  <div class="ppb">Tap to update. Takes 2 seconds and you stay signed in.</div><div class="ppm" id="updNotes"></div>
-  <button class="btn" id="updGo" type="button">Tap to update</button><button class="btn ghost" id="updLater" type="button" style="border:0;margin-top:4px">Later</button></div></div>
+  <div class="ppb">Tap OK and the app updates itself. Takes 2 seconds and you stay signed in.</div><div class="ppm" id="updNotes" hidden></div>
+  <button class="btn" id="updGo" type="button">OK</button></div></div>
 <div class="pop" id="ntPop" hidden style="z-index:84"><div class="ppc qod"><div class="ppk">Notifications</div>
   <div style="font-size:44px;margin-top:10px">🔔</div><div class="ppt" id="ntpT">Turn on notifications?</div>
   <div class="ppb" id="ntpB"></div><div class="ppm" id="ntpM"></div>
@@ -401,7 +401,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <button class="btn" id="popGo" type="button">👥 Follow up now</button><button class="btn ghost" id="popOk" type="button">Got it</button></div></div>
 <div class="pop" id="grPop" hidden style="z-index:86"><div class="ppc qod"><div class="ppk">Gratitude Sunday</div>
   <div style="font-size:44px;margin-top:10px">🙏</div><div class="ppt">What are you grateful for today?</div>
-  <div class="ppb">It goes on the Gratitude Wall for the whole family to see this Sunday.</div>
+  <div class="ppb">It goes on the Gratitude Wall for the whole family to see this Sunday. You can change it for 2 minutes after you share.</div>
   <textarea id="grTx" maxlength="200" rows="4" placeholder="Today I'm grateful for…" style="margin-top:12px;resize:none;text-align:left"></textarea><div id="grN" style="margin-top:4px;text-align:right;font-size:12px;color:var(--mut)">0 / 200</div>
   <button class="btn" id="grGo" type="button">Share on the Gratitude Wall</button><button class="btn ghost" id="grNo" type="button" style="border:0;margin-top:4px">Maybe later</button></div></div>
 <div class="pop hp" id="hpPop" hidden style="z-index:84"><div class="ppc"><div class="hbar"></div>
@@ -1129,22 +1129,23 @@ if (tok) load(); else show();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tok) load(); });
 
 // App updates (AJ 11/9): bump APP_V here AND in version.json on every release. Phones see the banner and reload fresh — no sign-out needed.
-const APP_V = '2026-11-21e';
+const APP_V = '2026-11-22a';
 // AJ 11/14: every release says what changed. Keep APP_NOTES in sync with "notes" in version.json.
 const APP_NOTES = ["<b>Messenger opens the app (beta):</b> pick DM → Messenger, type their name the way it shows on Facebook, and the Messenger app opens. No username, no Facebook login.", "<b>Updates install themselves:</b> when you tap a notification (or OK on its pop-up), the app grabs the newest version automatically. No more tapping \"Get latest update\".", "<b>Every country is in the picker:</b> text a prospect anywhere in the world. Tap the flag next to the number and pick their country."];
 const notesHtml = n => n && n.length ? '<ul>' + n.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
-function whatsNew() { if (!me || me.user.trainNeeded || !$('vg').hidden || localStorage.getItem('ig5_wn') === APP_V) return;
+function whatsNew() { return; if (!me || me.user.trainNeeded || !$('vg').hidden || localStorage.getItem('ig5_wn') === APP_V) return;
   $('wnNotes').innerHTML = notesHtml(APP_NOTES); $('wnPop').hidden = false; }
 $('wnOk').onclick = () => { localStorage.setItem('ig5_wn', APP_V); $('wnPop').hidden = true; };
 function freshReload() { location.replace('/blueprint/?u=' + Date.now() + location.hash); }
 // AJ 11/13: a new release pops up in the middle of the screen (banner stays as a backup). "Later" hides it for 10 min, then it comes back.
 let updLater = 0, updNew = false;
-async function checkUpd() { try { const r = await fetch('/blueprint/version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(); const nu = updNew = !!j.v && j.v !== APP_V; $('updNotes').innerHTML = notesHtml(j.notes);
-  $('upd').hidden = !nu; $('updPop').hidden = !nu || Date.now() - updLater < 10 * 60 * 1000; } catch {} }
+async function checkUpd() { try { const r = await fetch('/blueprint/version.json?t=' + Date.now(), { cache: 'no-store' }); const j = await r.json(); const nu = updNew = !!j.v && j.v !== APP_V; 
+  $('upd').hidden = !nu; $('updPop').hidden = !nu; }   // AJ 11/22: no change list, no Later. Pop-up says there's an update; OK installs it.
+ catch {} }
 // AJ 11/21: tapping a notification (or OK on its pop-up) installs a waiting update right away — no "Get latest update" tap needed.
 async function updIfNew(hash) { await checkUpd(); if (!updNew) return false; location.replace('/blueprint/?u=' + Date.now() + (hash == null ? location.hash : hash)); return true; }
 if (new URLSearchParams(location.search).has('n')) { try { history.replaceState(null, '', location.pathname + location.hash); } catch {} updIfNew(); }
-$('updGo').onclick = freshReload; $('updLater').onclick = () => { updLater = Date.now(); $('updPop').hidden = true; };
+$('updGo').onclick = freshReload;
 $('upd').onclick = freshReload; $('acUpd').onclick = freshReload;
 $('rwApp').onclick = () => me && openVideo('app', null, true); $('rwLaunch').onclick = () => me && openVideo('launch', null, true);
 $('meBtn').onclick = () => $('acct').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1174,17 +1175,20 @@ $('popGo').onclick = () => { $('pop').hidden = true; const k = (popA && popA.kin
 // The Blueprint QOD (AJ 11/11): same quote for the whole team, once a day, a few seconds after the first open of that day.
 let qodT = null;
 // AJ 11/15: Gratitude Sunday. Wall shows on Sundays only (member's own date); a one-time prompt pops up each Sunday until they share.
-let grT = null, grTop = null;
-function renderGratitude() { const g = me && me.gratitude, c = $('gwCard'); if (!g || !g.sunday) { c.hidden = true; return; }
+let grT = null, grTop = null, grLock = null, grAt = Date.now(), grSeen = null;
+function renderGratitude() { const g = me && me.gratitude, c = $('gwCard'); if (g && g.now && g !== grSeen) { grSeen = g; grAt = Date.now(); } if (!g || !g.sunday) { c.hidden = true; return; }
   const top = g.wall[0];   // AJ 11/15: real time. Someone new posted while the app is open, so let them know
   if (top && grTop !== null && top.id !== grTop && top.name !== me.user.name) toast(`🙏 New on the Gratitude Wall: ${top.name.split(' ')[0]}`);
   grTop = top ? top.id : 0;
-  c.hidden = false; $('gwShare').textContent = g.mine ? '✏️ Edit what I shared' : '✍️ Share what you’re grateful for';
+  // AJ 11/22: they can change their post for 2 minutes after sharing, then it locks (server enforces it too)
+  const left = g.mine && g.editUntil ? g.editUntil - g.now - (Date.now() - grAt) : 0, canEdit = !g.mine || left > 0;
+  c.hidden = false; $('gwShare').hidden = !canEdit; $('gwShare').textContent = g.mine ? `✏️ Edit what I shared (${Math.max(1, Math.ceil(left / 60000))} min left)` : '✍️ Share what you’re grateful for';
+  clearTimeout(grLock); if (!canEdit) $('grPop').hidden = true; else if (g.mine) grLock = setTimeout(renderGratitude, Math.min(left, 30000) + 200);
   $('gwList').innerHTML = g.wall.length ? g.wall.map(p => `<div class="gp"><div class="gn">${esc(p.name)}<span>${ago(p.at)}</span>${me.user.admin ? `<button class="gx" data-id="${p.id}">Remove</button>` : ''}</div><div class="gt">${esc(p.text)}</div></div>`).join('')
     : '<div class="ge">Be the first to share today 🙏</div>';
   $('gwList').querySelectorAll('.gx').forEach(b => b.onclick = async () => { if (!confirm('Remove this post from the Gratitude Wall?')) return;
     try { me = await api('/admin/gratitude/hide', { id: b.dataset.id }); render(); toast('Removed'); } catch (x) { toast(x.message); } }); }
-function openGrat() { const g = me && me.gratitude; if (!g || !g.sunday) return; $('grTx').value = g.mine || ''; grCount(); $('grPop').hidden = false; }
+function openGrat() { const g = me && me.gratitude; if (!g || !g.sunday || $('gwShare').hidden) return; $('grTx').value = g.mine || ''; grCount(); $('grPop').hidden = false; }
 function grCount() { const n = $('grTx').value.length; $('grN').textContent = n + ' / 200'; $('grN').style.color = n >= 190 ? 'var(--orange)' : ''; }
 $('grTx').addEventListener('input', grCount);
 function noticeGrat() { const g = me && me.gratitude; if (!g || !g.sunday || g.mine || grT || me.user.trainNeeded || localStorage.getItem('ig5_gr_day') === g.day) return;
@@ -1193,7 +1197,7 @@ function noticeGrat() { const g = me && me.gratitude; if (!g || !g.sunday || g.m
     localStorage.setItem('ig5_gr_day', g.day); grT = null; openGrat(); }, 7000); }
 $('gwShare').onclick = openGrat; $('grNo').onclick = () => { $('grPop').hidden = true; };
 $('grGo').onclick = async () => { const t = $('grTx').value.trim(); if (t.length < 3) { toast('Tell us what you’re grateful for'); return; }
-  $('grGo').disabled = true; try { me = await api('/gratitude', { text: t }); $('grPop').hidden = true; render(); toast('On the Gratitude Wall 🙏'); } catch (x) { toast(x.message); } $('grGo').disabled = false; };
+  $('grGo').disabled = true; try { me = await api('/gratitude', { text: t }); $('grPop').hidden = true; render(); toast('On the Gratitude Wall 🙏 You have 2 minutes to make changes'); } catch (x) { toast(x.message); } $('grGo').disabled = false; };
 function noticeQod() { const q = me && me.qod; if (!q || qodT || localStorage.getItem('ig5_qod_day') === q.day) return;
   qodT = setTimeout(function show() {
     if (!$('pop').hidden || !$('sendSheet').hidden || !$('sheet').hidden || !$('hpPop').hidden || hpT) { qodT = setTimeout(show, 4000); return; }   // wait out any other pop-up
