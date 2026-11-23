@@ -1129,7 +1129,7 @@ if (tok) load(); else show();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tok) load(); });
 
 // App updates (AJ 11/9): bump APP_V here AND in version.json on every release. Phones see the banner and reload fresh — no sign-out needed.
-const APP_V = '2026-11-22a';
+const APP_V = '2026-11-22b';
 // AJ 11/14: every release says what changed. Keep APP_NOTES in sync with "notes" in version.json.
 const APP_NOTES = ["<b>Messenger opens the app (beta):</b> pick DM → Messenger, type their name the way it shows on Facebook, and the Messenger app opens. No username, no Facebook login.", "<b>Updates install themselves:</b> when you tap a notification (or OK on its pop-up), the app grabs the newest version automatically. No more tapping \"Get latest update\".", "<b>Every country is in the picker:</b> text a prospect anywhere in the world. Tap the flag next to the number and pick their country."];
 const notesHtml = n => n && n.length ? '<ul>' + n.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
@@ -1153,22 +1153,25 @@ checkUpd(); document.addEventListener('visibilitychange', () => { if (!document.
 
 // Pop-up in the middle of the app (AJ 11/9 prospect activity; AJ 11/11: EVERY notification — calls, daily 5, streak, broadcasts, tests).
 // Time-bound reminders (calls / daily) only pop if they're under 2h old, so nobody opens the app to a stale "starts in 5 min".
-const POP_K = { prospect: 'Prospect update', call: 'Blueprint call', daily: 'Your daily 5', news: 'The Blueprint', note: 'Notification', notify: 'Notifications are off' };
+const POP_K = { prospect: 'Prospect update', call: 'Blueprint call', daily: 'Your daily 5', news: 'The Blueprint', note: 'Notification', notify: 'Notifications are off', gratitude: 'Gratitude Wall' };
 let popA = null;
 function noticeAlerts() { const list = me.alerts || [], top = list.length ? list[0].id : 0; let last = localStorage.getItem('ig5_alert_id');
   if (last === null) { localStorage.setItem('ig5_alert_id', String(top)); return; }
-  const fresh = list.filter(a => a.id > +last && !((a.kind === 'call' || a.kind === 'daily') && Date.now() - a.at > 2 * 3600e3));
+  const fresh = list.filter(a => a.id > +last && !((a.kind === 'call' || a.kind === 'daily') && Date.now() - a.at > 2 * 3600e3)
+    && !(a.kind === 'gratitude' && (Date.now() - a.at > 12 * 3600e3 || !(me.gratitude && me.gratitude.sunday))));   // AJ 11/22: gratitude pops only on that Sunday
   localStorage.setItem('ig5_alert_id', String(Math.max(top, +last))); if (!fresh.length) return;
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const a = popA = fresh[0], kind = a.kind || 'prospect';
   $('popK').textContent = POP_K[kind] || 'Notification'; $('popT').textContent = a.title; $('popB').textContent = a.body || '';
   $('popMore').innerHTML = fresh.slice(1, 6).map(x => '• ' + esc(x.title)).join('<br>') + (fresh.length > 6 ? `<br>+ ${fresh.length - 6} more` : '');
-  const go = kind === 'notify' ? '🔔 Turn on notifications' : kind === 'prospect' ? '👥 Follow up now' : kind === 'call' && a.url ? '🔴 Join on Zoom' : kind === 'daily' ? '🔥 Get my 5 in' : '';
-  $('popGo').style.display = go ? '' : 'none'; $('popGo').textContent = go; $('popOk').textContent = go ? 'Got it' : 'OK';
+  const grOpen = kind === 'gratitude' && me.gratitude && me.gratitude.sunday && !me.gratitude.mine;   // AJ 11/22: an opening to share if they haven't
+  const go = kind === 'gratitude' ? (grOpen ? '✍️ Share what I’m grateful for' : '🙏 See the Gratitude Wall') : kind === 'notify' ? '🔔 Turn on notifications' : kind === 'prospect' ? '👥 Follow up now' : kind === 'call' && a.url ? '🔴 Join on Zoom' : kind === 'daily' ? '🔥 Get my 5 in' : '';
+  $('popGo').style.display = go ? '' : 'none'; $('popGo').textContent = go; $('popOk').textContent = grOpen ? 'Maybe later' : go ? 'Got it' : 'OK';
   $('pop').hidden = false; try { navigator.vibrate && navigator.vibrate(180); } catch {} }
 $('popOk').onclick = () => { $('pop').hidden = true; updIfNew(); };
 $('popGo').onclick = () => { $('pop').hidden = true; const k = (popA && popA.kind) || 'prospect';
   if (k === 'call' && popA.url) { window.open(popA.url, '_blank', 'noopener'); return; }
+  if (k === 'gratitude') { const t = document.querySelector('nav button[data-v="Today"]'); if (t) t.click(); setTimeout(() => { const g = me.gratitude; if (g && g.sunday && !g.mine) openGrat(); else { const c = $('gwCard'); if (c && !c.hidden) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, 300); return; }
   if (k === 'notify') { const b = document.querySelector('nav button[data-v="Today"]'); if (b) b.click(); setTimeout(() => { const c = $('ntCard'); if (c && !c.hidden) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); else toast('Notifications on 🔔'); }, 300); return; }
   const b = document.querySelector(`nav button[data-v="${k === 'daily' ? 'Today' : 'People'}"]`); if (b) b.click(); };
 
