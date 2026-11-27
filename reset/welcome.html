@@ -96,4 +96,11 @@ footer b{color:#fff}
 // first name was kept in sessionStorage (never in the URL, so no personal info reaches the pixel)
 try { const n = sessionStorage.getItem('reset_fn'); if (n) { const h = document.getElementById('hi'); h.firstChild.textContent = "You're in, " + n.replace(/[<>]/g, '').slice(0, 40) + '. '; } } catch (e) {}
 </script>
+<script>
+// Meta lead-form visitors (?src=form): Day 1 is shown here; AJ follows up by text, so don't promise an inbox email
+if (/[?&]src=form\b/.test(location.search)) {
+  var h=document.getElementById('hi'); if (h) h.innerHTML="You're in. <em>Here's Day 1.</em>";
+  var t=document.querySelector('.tip'); if (t) t.textContent="AJ will text you shortly to welcome you and get you set up for Day 2.";
+}
+</script>
 </body></html>
