@@ -406,10 +406,10 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <button class="btn" id="grGo" type="button">Share on the Gratitude Wall</button><button class="btn ghost" id="grNo" type="button" style="border:0;margin-top:4px">Maybe later</button></div></div>
 <div class="pop hp" id="hpPop" hidden style="z-index:84"><div class="ppc"><div class="hbar"></div>
   <div class="hk" id="hpK">Saturday · Family Huddle</div>
-  <h2>The Blueprint <i>Huddle.</i></h2><div class="hr"></div>
+  <h2 id="hpH">The Blueprint <i>Huddle.</i></h2><div class="hr"></div>
   <div class="hyl">Your time</div><div class="htm" id="hpT"></div><div class="hdy" id="hpD"></div><div class="hzn" id="hpZ"></div>
   <div class="hct" id="hpC"></div>
-  <div class="hq">One team. One system. One vision.</div>
+  <div class="hq" id="hpQ">One team. One system. One vision.</div>
   <div class="hz"><div class="l">ZOOM MEETING ID</div><b id="hpId"></b></div>
   <div id="hpAsk"><div class="hask">Will you be on the call?</div>
     <button class="btn" id="hpYes" type="button">✋ Yes, I&rsquo;ll be attending!</button>
@@ -683,10 +683,13 @@ let hpT = null;
 function tzLabel(tz) { try { const n = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'long' }).formatToParts(new Date()).find(x => x.type === 'timeZoneName'); return n ? n.value : tz; } catch { return tz; } }
 function fillHuddle() { const c = me.call, tz = me.user.tz || 'America/Chicago', t = new Date(c.at), ctz = 'America/Chicago';
   const o = z => ({ timeZone: z }), tm = t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', ...o(tz) }), dy = t.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', ...o(tz) });
-  $('hpK').textContent = t.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', ...o(ctz) }) + ' · Family Huddle';
+  const hp = c.hp;   // AJ 11/27: special one-off calls bring their own pop-up text
+  $('hpK').textContent = t.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', ...o(ctz) }) + ' · ' + (hp ? hp.k.split(' · ').pop() : 'Family Huddle');
+  $('hpH').innerHTML = ''; $('hpH').append(hp ? hp.t + ' ' : 'The Blueprint '); const hi = document.createElement('i'); hi.textContent = hp ? hp.i : 'Huddle.'; $('hpH').append(hi);
+  $('hpQ').textContent = hp ? hp.q : 'One team. One system. One vision.';
   $('hpT').textContent = tm; $('hpD').textContent = dy; $('hpZ').textContent = tzLabel(tz);
   $('hpC').textContent = tz === ctz ? '' : `That’s ${t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', ...o(ctz) })} ${t.toLocaleDateString('en-US', { weekday: 'long', ...o(ctz) })} Central`;
-  $('hpId').textContent = (c.zoomId || '').replace(/(\d{3})(\d{3})(\d+)/, '$1 $2 $3');
+  $('hpId').textContent = (c.zoomId || '').replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1 $2 $3');
   $('hpCnt').textContent = c.count ? `🙌 ${c.count} ${c.count === 1 ? 'person is' : 'people are'} going` : 'Be the first to say yes!';
   const ans = c.going || c.declined; $('hpAsk').hidden = ans; $('hpDone').hidden = !ans;
   $('hpDoneT').textContent = c.going ? '✅ You’re going! See you there.' : '😔 Got it. We’ll miss you this time.'; }
@@ -1129,7 +1132,7 @@ if (tok) load(); else show();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tok) load(); });
 
 // App updates (AJ 11/9): bump APP_V here AND in version.json on every release. Phones see the banner and reload fresh — no sign-out needed.
-const APP_V = '2026-11-22b';
+const APP_V = '2026-11-27a';
 // AJ 11/14: every release says what changed. Keep APP_NOTES in sync with "notes" in version.json.
 const APP_NOTES = ["<b>Messenger opens the app (beta):</b> pick DM → Messenger, type their name the way it shows on Facebook, and the Messenger app opens. No username, no Facebook login.", "<b>Updates install themselves:</b> when you tap a notification (or OK on its pop-up), the app grabs the newest version automatically. No more tapping \"Get latest update\".", "<b>Every country is in the picker:</b> text a prospect anywhere in the world. Tap the flag next to the number and pick their country."];
 const notesHtml = n => n && n.length ? '<ul>' + n.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
