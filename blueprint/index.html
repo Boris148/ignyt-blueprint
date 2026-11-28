@@ -974,7 +974,7 @@ let aRows = null;
 async function renderAdmin() {
   const L = !me.user.admin && !!me.user.lead;   // AJ 11/28: team leader = same tab, scoped to their own invite tree
   document.querySelectorAll('#vAdmin .ao').forEach(e => e.hidden = L);
-  if (L) { $('aH1').innerHTML = '<b>Team</b> <span class="i">admin.</span>'; $('aSub').textContent = 'Your team only: everyone who joined on your invite link, and everyone they bring in.';
+  if (L) { $('aH1').innerHTML = '<b>Blueprint</b> <span class="i">Visionary.</span>'; $('aSub').textContent = '🏆 Your Visionary tools, for your hard work. Your team only: everyone who joined on your invite link, and everyone they bring in.';
     $('rpNote').textContent = 'Your team\u2019s numbers only, no names and no dollar amounts. Updates every time you open it.'; $('aPsub').textContent = 'Search the prospects your team has sent, by name or phone. Removing frees the number so it can be sent again.'; }
   renderReport();
   fDraw();
@@ -1066,7 +1066,7 @@ function render() {
   ccDefault();
   $('recCard').hidden = !!me.user.hasRecovery;
   $('tzNote').textContent = 'Time zone: ' + me.user.tz.replace(/_/g, ' '); $('acWho').textContent = 'Signed in as ' + me.user.name;
-  $('navAdmin').hidden = !(me.user.admin || me.user.lead); if (view === 'Admin' && !(me.user.admin || me.user.lead)) view = 'Today';
+  $('navAdmin').hidden = !(me.user.admin || me.user.lead); $('navAdmin').innerHTML = !me.user.admin && me.user.lead ? '<span class="e">🏆</span>Visionary' : '<span class="e">🛠️</span>Admin'; if (view === 'Admin' && !(me.user.admin || me.user.lead)) view = 'Today';
   ({ Today: renderToday, Board: renderBoard, Week: renderWeek, People: renderPeople, Share: renderShare, Admin: renderAdmin })[view]();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => { view = b.dataset.v; document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b)); if (view === 'Board') board = null; show(); window.scrollTo(0, 0); });
@@ -1136,7 +1136,7 @@ if (tok) load(); else show();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tok) load(); });
 
 // App updates (AJ 11/9): bump APP_V here AND in version.json on every release. Phones see the banner and reload fresh — no sign-out needed.
-const APP_V = '2026-11-28a';
+const APP_V = '2026-11-28b';
 // AJ 11/14: every release says what changed. Keep APP_NOTES in sync with "notes" in version.json.
 const APP_NOTES = ["<b>Messenger opens the app (beta):</b> pick DM → Messenger, type their name the way it shows on Facebook, and the Messenger app opens. No username, no Facebook login.", "<b>Updates install themselves:</b> when you tap a notification (or OK on its pop-up), the app grabs the newest version automatically. No more tapping \"Get latest update\".", "<b>Every country is in the picker:</b> text a prospect anywhere in the world. Tap the flag next to the number and pick their country."];
 const notesHtml = n => n && n.length ? '<ul>' + n.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
