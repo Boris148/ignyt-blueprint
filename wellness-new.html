@@ -610,7 +610,9 @@ document.querySelectorAll('.fade').forEach(el=>io.observe(el));
   v.addEventListener('timeupdate',function(){if(!v.seeking)last=v.currentTime});
   v.addEventListener('seeking',function(){if(allow){allow=false;return}if(Math.abs(v.currentTime-last)>1.5)v.currentTime=last});   // no skipping
   function upd(){var d=A.getDuration(),c=v.currentTime||0;$('vprog').style.width=(d?c/d*100:0)+'%';$('vtm').textContent=fmt(c)+' / '+fmt(d);}
-  function go(){load().then(function(){var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;$('vmui').innerHTML=OFF;snd.classList.add('on');v.play().catch(function(){ps.classList.add('on')})});});}
+  function pn(){var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;$('vmui').innerHTML=OFF;snd.classList.add('on');v.play().catch(function(){ps.classList.add('on')})});}
+  // 11/29: iPhone/native HLS must call play() synchronously inside the tap; the old promise hop lost the gesture and Low Power Mode blocked it.
+  function go(){if(v.canPlayType('application/vnd.apple.mpegurl')){if(!v.src){v.src=SRC;loaded=Promise.resolve();}pn();return;}load().then(pn);}
   function toggle(){if(v.paused||v.ended){endc.classList.remove('on');go()}else v.pause();}
   function start(){cover.style.opacity=0;setTimeout(function(){cover.style.display='none'},450);go();}
   cover.addEventListener('click',start);
