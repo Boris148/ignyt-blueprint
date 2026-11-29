@@ -586,7 +586,7 @@ document.querySelectorAll('.fade').forEach(el=>io.observe(el));
 
 // AJ 11/20: new self-hosted video (Dr. Jeremy, updated). Play/pause + sound only: no seeking, no fullscreen. Custom cover + end card.
 (function(){
-  var SRC='https://ignyt-media.hireboris.workers.dev/wellness-v2/index.m3u8';
+  var SRC='https://ignyt-media.hireboris.workers.dev/wellness-v2/master.m3u8'; // 11/29 adaptive: 384p / 684p / 956p
   var $=function(i){return document.getElementById(i)};
   var v=$('vv'),box=$('vid'),cover=$('vcover'),endc=$('vend'),sh=$('vsh'),ps=$('vps'),bar=$('vbar'),snd=$('vsnd'),tick,idleT,last=0,allow=false,loaded=null;
   var A={getDuration:function(){return isFinite(v.duration)?v.duration:0},getCurrentTime:function(){return v.currentTime||0}};
