@@ -279,6 +279,9 @@ a.btn{display:block;text-align:center;text-decoration:none}
       <p class="sub" style="font-size:12px;margin-top:8px">They're looking right now. A quick "what did you think?" text works best within the hour.</p></div>
     <div class="card gift" id="giftCard"><div class="lbl">🎁 Free product tracker</div><div class="row"><div class="dots" id="giftDots"></div><div class="t" id="giftT"></div></div></div>
     <div class="card" id="fuCard" hidden><div class="lbl">Follow up today</div><div id="fuList"></div></div>
+    <div class="card" id="mqCard" hidden><div class="lbl">📵 Your people · quiet 2+ days</div>
+      <p class="sub" style="font-size:13px;margin:6px 0 4px">People you invited who haven&rsquo;t sent a Blueprint in 2 days or more. A quick text from you can get them going again.</p>
+      <div id="mqList"></div></div>
     <div class="card" id="ntSet" hidden><div class="lbl">🔔 Notifications</div><div class="nset"><b>On</b> · Daily reminder <select id="ntHour2"></select><button type="button" id="ntTest">Send a test</button></div>
       <p class="sub" style="font-size:12px;margin-top:8px">You'll get a 👀 alert when someone opens your link, video alerts when they start, pass halfway or finish a video, call reminders before every Blueprint call, and a 7pm heads-up if you're under 5.</p></div>
     <div class="card"><div class="mhd"><button type="button" class="mnav" data-m="-1" aria-label="Previous month">‹</button><div class="lbl" id="monthL" style="margin:0">This month</div><button type="button" class="mnav" data-m="1" aria-label="Next month">›</button></div><div class="month" id="month"></div>
@@ -767,9 +770,10 @@ async function renderReport() {
 }
 // AJ 12/3: members quiet 2+ days, one-tap personal text from AJ / team leader.
 const QT_MSG = n => `Hey ${n}! Don't go another day without your 5 🔥 The Blueprint makes it quick: open the app, tap send, done. Most exposures in the least time. Let's go! ignythub.com/blueprint`;
+const qtRow = r => { const f = String(r.name || '').trim().split(/\s+/)[0];
+  return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ece3d4"><div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}</b><div class="sub" style="font-size:12px;margin:2px 0 0">${r.quiet} day${r.quiet === 1 ? '' : 's'} quiet${r.sponsor ? ' · ' + esc(r.sponsor) : ''}${r.alerts ? '' : ' · <span style="white-space:nowrap">🔕 alerts off</span>'}</div></div>${r.phone ? `<a class="btn" style="width:auto;flex:0 0 auto;display:inline-block;margin:0;padding:10px 18px;font-size:15px;text-decoration:none" href="sms:${esc(r.phone)}${IOS ? '&' : '?'}body=${encodeURIComponent(QT_MSG(f))}">Text</a>` : ''}</div>`; };
 async function renderQuiet() { let L; try { L = await api('/admin/quiet'); } catch (x) { return; } $('qtCard').hidden = false;
-  $('qtList').innerHTML = !L.length ? '<p class="sub" style="font-size:13px">🎉 Nobody. Everyone has sent in the last 2 days.</p>' : L.map(r => { const f = String(r.name || '').trim().split(/\s+/)[0];
-    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ece3d4"><div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}</b><div class="sub" style="font-size:12px;margin:2px 0 0">${r.quiet} day${r.quiet === 1 ? '' : 's'} quiet${r.sponsor ? ' · ' + esc(r.sponsor) : ''}${r.alerts ? '' : ' · <span style="white-space:nowrap">🔕 alerts off</span>'}</div></div>${r.phone ? `<a class="btn" style="width:auto;flex:0 0 auto;display:inline-block;margin:0;padding:10px 18px;font-size:15px;text-decoration:none" href="sms:${esc(r.phone)}${IOS ? '&' : '?'}body=${encodeURIComponent(QT_MSG(f))}">Text</a>` : ''}</div>`; }).join(''); }
+  $('qtList').innerHTML = !L.length ? '<p class="sub" style="font-size:13px">🎉 Nobody. Everyone has sent in the last 2 days.</p>' : L.map(qtRow).join(''); }
 $('rpCap').onclick = () => rpT && copyTxt(rpCaption(rpT), $('rpCap'), 'Caption copied ✓');
 $('rpShare').onclick = () => { if (!rpT) return; $('rpCv').toBlob(async bl => { const f = new File([bl], `Blueprint-Tonight-${rpT.day}.jpg`, { type: 'image/jpeg' });
   try { await navigator.clipboard.writeText(rpCaption(rpT)); } catch (e) {}
@@ -956,6 +960,7 @@ function renderToday() {
   $('openList').innerHTML = op.map(x => `<div class="it"><span class="dot ${x.kind === 'partner' ? 'p' : ''}"></span><span class="nm">${esc(x.prospect)}<span class="k">${KIND[x.kind]} · opened ${ago(x.seen_at)}</span></span></div>`).join('');
   $('fuCard').hidden = !me.due.length;
   $('fuList').innerHTML = me.due.map(fuRow).join('');
+  const mq = me.myQuiet || []; $('mqCard').hidden = !mq.length; $('mqList').innerHTML = mq.map(qtRow).join('');   // AJ 12/3: personally invited, quiet 2+ days
   renderMonth();
 }
 const fuRow = x => `<div class="fu"><div class="nm">Follow up with ${esc(x.prospect)}</div><div class="k">${KIND[x.kind]} · sent to the Blueprint ${short(x.day)}${seenTag(x)}${x.last_touch !== x.day ? ' · last follow-up ' + short(x.last_touch) : ''}</div>
@@ -1159,7 +1164,7 @@ if (tok) load(); else show();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tok) load(); });
 
 // App updates (AJ 11/9): bump APP_V here AND in version.json on every release. Phones see the banner and reload fresh — no sign-out needed.
-const APP_V = '2026-12-03b';
+const APP_V = '2026-12-03c';
 // AJ 11/14: every release says what changed. Keep APP_NOTES in sync with "notes" in version.json.
 const APP_NOTES = ["<b>Messenger opens the app (beta):</b> pick DM → Messenger, type their name the way it shows on Facebook, and the Messenger app opens. No username, no Facebook login.", "<b>Updates install themselves:</b> when you tap a notification (or OK on its pop-up), the app grabs the newest version automatically. No more tapping \"Get latest update\".", "<b>Every country is in the picker:</b> text a prospect anywhere in the world. Tap the flag next to the number and pick their country."];
 const notesHtml = n => n && n.length ? '<ul>' + n.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
