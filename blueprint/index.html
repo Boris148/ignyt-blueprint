@@ -769,7 +769,7 @@ async function renderReport() {
 const QT_MSG = n => `Hey ${n}! Don't go another day without your 5 🔥 The Blueprint makes it quick: open the app, tap send, done. Most exposures in the least time. Let's go! ignythub.com/blueprint`;
 async function renderQuiet() { let L; try { L = await api('/admin/quiet'); } catch (x) { return; } $('qtCard').hidden = false;
   $('qtList').innerHTML = !L.length ? '<p class="sub" style="font-size:13px">🎉 Nobody. Everyone has sent in the last 2 days.</p>' : L.map(r => { const f = String(r.name || '').trim().split(/\s+/)[0];
-    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ece3d4"><div style="flex:1;min-width:0"><b>${esc(r.name)}</b><div class="sub" style="font-size:12px">${r.quiet} day${r.quiet === 1 ? '' : 's'} quiet${r.sponsor ? ' · ' + esc(r.sponsor) : ''}${r.alerts ? '' : ' · 🔕 alerts off'}</div></div>${r.phone ? `<a class="btn" style="padding:8px 14px;font-size:14px;text-decoration:none" href="sms:${esc(r.phone)}${IOS ? '&' : '?'}body=${encodeURIComponent(QT_MSG(f))}">Text</a>` : ''}</div>`; }).join(''); }
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #ece3d4"><div style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}</b><div class="sub" style="font-size:12px;margin:2px 0 0">${r.quiet} day${r.quiet === 1 ? '' : 's'} quiet${r.sponsor ? ' · ' + esc(r.sponsor) : ''}${r.alerts ? '' : ' · <span style="white-space:nowrap">🔕 alerts off</span>'}</div></div>${r.phone ? `<a class="btn" style="width:auto;flex:0 0 auto;display:inline-block;margin:0;padding:10px 18px;font-size:15px;text-decoration:none" href="sms:${esc(r.phone)}${IOS ? '&' : '?'}body=${encodeURIComponent(QT_MSG(f))}">Text</a>` : ''}</div>`; }).join(''); }
 $('rpCap').onclick = () => rpT && copyTxt(rpCaption(rpT), $('rpCap'), 'Caption copied ✓');
 $('rpShare').onclick = () => { if (!rpT) return; $('rpCv').toBlob(async bl => { const f = new File([bl], `Blueprint-Tonight-${rpT.day}.jpg`, { type: 'image/jpeg' });
   try { await navigator.clipboard.writeText(rpCaption(rpT)); } catch (e) {}
@@ -1159,7 +1159,7 @@ if (tok) load(); else show();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tok) load(); });
 
 // App updates (AJ 11/9): bump APP_V here AND in version.json on every release. Phones see the banner and reload fresh — no sign-out needed.
-const APP_V = '2026-12-03a';
+const APP_V = '2026-12-03b';
 // AJ 11/14: every release says what changed. Keep APP_NOTES in sync with "notes" in version.json.
 const APP_NOTES = ["<b>Messenger opens the app (beta):</b> pick DM → Messenger, type their name the way it shows on Facebook, and the Messenger app opens. No username, no Facebook login.", "<b>Updates install themselves:</b> when you tap a notification (or OK on its pop-up), the app grabs the newest version automatically. No more tapping \"Get latest update\".", "<b>Every country is in the picker:</b> text a prospect anywhere in the world. Tap the flag next to the number and pick their country."];
 const notesHtml = n => n && n.length ? '<ul>' + n.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
