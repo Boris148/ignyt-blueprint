@@ -1238,10 +1238,17 @@ function igShow(p, r) {
     + (r.ready ? `<button class="btn" type="button" style="background:var(--gold);color:#2a1700" onclick="igVideo('${p.id}')">🎬 They're ready. Send the Blueprint video</button>` : '');
   $('igOut').querySelectorAll('a[data-i]').forEach(a => a.onclick = async () => { const m = r.options[+a.dataset.i];
     try { await navigator.clipboard.writeText(m); toast('Copied ✓ Paste it in their DM'); } catch { prompt('Copy this message:', m); }
-    const q = igPeople().find(x => x.id === p.id) || p; q.sent = m; if (q.st !== 'ready') q.st = 'sent'; igUpsert(q); });
+    const q = igPeople().find(x => x.id === p.id) || p; q.sent = m; if (q.st !== 'ready') q.st = 'sent'; igUpsert(q);
+    if (!q.counted && igMode === 'opener') igCount(q); });
 }
+// AJ 12/6: the first DM to a person is their tick on Today's 5 (one person = one tick; the video later doesn't count again)
+async function igCount(q) {
+  try { const before = me.todayList.length; me = await api('/exposure', { prospect: q.name, channel: 'instagram', handle: q.handle, kind: q.kind, warm: 1 });
+    q.counted = true; igUpsert(q); if (before === me.perDay - 1) { confetti(); board = null; } render(); toast(`Counted ✓ ${me.todayList.length} of 5. Paste it in their DM`);
+  } catch (x) { if (/^You already sent/.test(x.message)) { q.counted = true; igUpsert(q); } else toast(x.message); } }
 function igVideo(id) { const p = igPeople().find(x => x.id === id); if (!p) return;
   $('igSheet').hidden = true;
+  if (p.counted) { api('/ig/video', { handle: p.handle }).then(r => { me = r; render(); openSend(p.name, r.sent, false, `Send the video to ${p.name.split(' ')[0]}`); }).catch(x => toast(x.message)); return; }
   if ($('fAdd').hidden) return toast('You already have your 5 today 🔥 Send it tomorrow');
   sendVia = 'dm'; [...$('aVia').children].forEach(y => y.classList.toggle('on', y.dataset.v === 'dm')); $('aCh').value = 'instagram'; renderBeta();
   $('aName').value = p.name; $('aHandle').value = p.handle; kind = p.kind; [...$('aKind').children].forEach(x => x.classList.toggle('on', x.dataset.k === p.kind));
