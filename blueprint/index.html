@@ -182,6 +182,12 @@ a.btn{display:block;text-align:center;text-decoration:none}
 .shq{display:flex;justify-content:center;margin-top:12px} .shq img{width:200px;height:200px;border-radius:12px;background:#fff;padding:10px;border:1px solid var(--line)}
 .shs{margin-top:6px;counter-reset:s} .shs li{list-style:none;counter-increment:s;display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4} .shs li:first-child{border-top:0}
 .shs li:before{content:counter(s);flex:0 0 26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.igb{font-size:10px;font-weight:800;background:#fde7da;color:var(--orange);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle;letter-spacing:0}
+.igx{max-height:92vh;overflow:auto} .igx textarea{resize:vertical} .ighl{font-size:12px;font-weight:800;color:var(--mut);margin:10px 0 4px}
+.igo{margin-top:12px} .igo .msg{margin-top:0} .igo .btn{margin-top:8px;padding:12px;font-size:15px} .igtip{margin-top:12px;font-size:13px;font-weight:700;color:var(--mut)}
+.igp{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line)} .igp:first-child{margin-top:12px} .igp .nm{flex:1 1 100%;min-width:0;font-weight:700} .igp button:not(.x){flex:1}
+.igp .k{display:block;font-size:12px;font-weight:600;color:var(--mut)} .igp button{border:1px solid var(--line);background:var(--card2);border-radius:10px;padding:8px 10px;font-weight:700;font-size:13px;font-family:inherit;color:var(--txt)}
+.igp button.go{background:var(--orange);color:#fff;border:0} .igp .x{border:0;background:none;color:var(--mut);padding:8px 4px}
 </style>
 </head>
 <body>
@@ -275,6 +281,10 @@ a.btn{display:block;text-align:center;text-decoration:none}
       </form>
       <div class="list" id="todayList" style="margin-top:8px"></div>
     </div>
+    <div class="card igc" id="igCard" hidden><div class="lbl">📸 Instagram coach <span class="igb">Just you for now</span></div>
+      <p class="sub" style="font-size:13px;margin:6px 0 0">Warm them up with a real conversation first. The Blueprint video comes after they reply. You send every message yourself from Instagram, nothing is automated.</p>
+      <button class="btn" id="igNew" type="button">✨ Write a first message</button>
+      <div id="igList"></div></div>
     <div class="card" id="openCard" hidden><div class="lbl">👀 Opened your link · last 24 hrs</div><div class="list" id="openList"></div>
       <p class="sub" style="font-size:12px;margin-top:8px">They're looking right now. A quick "what did you think?" text works best within the hour.</p></div>
     <div class="card gift" id="giftCard"><div class="lbl">🎁 Free product tracker</div><div class="row"><div class="dots" id="giftDots"></div><div class="t" id="giftT"></div></div></div>
@@ -485,6 +495,18 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <div class="vbar"><b id="vgB"></b></div><div class="vt" id="vgL">Tap play to start</div>
   <button class="btn" id="vgGo" type="button" disabled>Watch to the end to continue</button>
 </div>
+<div class="sheet" id="igSheet" hidden><div class="bx igx">
+  <h3 id="igT">First message</h3><p id="igS"></p>
+  <div id="igWho"><div class="f"><input id="igName" placeholder="Their name" maxlength="40" autocomplete="off"></div>
+    <div class="f"><input id="igHandle" placeholder="Their Instagram @username" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="seg" id="igKind"><button type="button" data-k="customer">Product</button><button type="button" data-k="partner" class="p">Business</button></div></div>
+  <div class="f" id="igAboutF" style="margin-top:10px"><textarea id="igAbout" rows="3" maxlength="400" placeholder="One thing you noticed on their page (e.g. just ran a half marathon, posts about their 3 kids, new bakery)"></textarea></div>
+  <div id="igRepF" hidden><div class="ighl">What you sent last</div><textarea id="igSent" rows="2" maxlength="600"></textarea>
+    <div class="ighl">What they wrote back</div><textarea id="igReply" rows="3" maxlength="800" placeholder="Paste their reply here"></textarea></div>
+  <button class="btn" id="igGo" type="button">✨ Write it</button><div class="err" id="igErr"></div>
+  <div id="igOut"></div>
+  <button class="btn ghost" id="igX" style="border:0">Close</button>
+</div></div>
 <div class="sheet" id="sheet" hidden><div class="bx">
   <h3 id="shT"></h3><p id="shS"></p>
   <div class="pk" id="shP"></div>
@@ -947,7 +969,7 @@ function monthStats(ym) { const L = mLen(ym), ws = []; for (let a = 1; a <= L; a
   for (const d of me.doneDays) { const w = at(d); if (w) w.d++; }
   return { L, ws, T: ws.reduce((t, w) => ({ e: t.e + w.e, d: t.d + w.d, c: t.c + w.c, p: t.p + w.p, m: t.m + w.m }), { e: 0, d: 0, c: 0, p: 0, m: 0 }) }; }
 function renderToday() {
-  renderRequests(); renderExtras();
+  renderRequests(); renderExtras(); renderIg();
   const inWin = me.today >= me.start && me.today <= me.end, n = me.todayList.length;
   $('dayH').innerHTML = inWin ? `<b>Day ${+me.today.slice(8)}</b> <span class="i">of ${mLen(me.today.slice(0, 7))}.</span>` : (me.today < me.start ? '<b>Starts</b> <span class="i">Nov 1.</span>' : '<b>That\'s</b> <span class="i">a wrap.</span>');
   $('daySub').textContent = fmt(me.today) + ' · Hi ' + me.user.name.split(' ')[0];
@@ -1163,6 +1185,68 @@ tzOptions(); checkInv();
 if (tok) load(); else show();
 document.addEventListener('visibilitychange', () => { if (!document.hidden && tok) load(); });
 
+// AJ 12/6: Instagram coach (AJ only until he approves). AI writes the DM; the member copies it and sends it themselves.
+// People are kept on this phone (localStorage ig5_igc). "Send the video" fills the normal DM send, which counts toward the 5.
+let igMode = 'opener', igCur = null, igKindV = null;
+const igPeople = () => { try { return JSON.parse(localStorage.getItem('ig5_igc') || '[]'); } catch { return []; } };
+const igSave = a => localStorage.setItem('ig5_igc', JSON.stringify(a.slice(0, 60)));
+const igH = h => String(h || '').trim().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@+/, '').toLowerCase();
+function igUpsert(p) { const a = igPeople().filter(x => x.id !== p.id); a.unshift(p); igSave(a); renderIg(); }
+function renderIg() {
+  const on = !!(me && me.user.igCoach); $('igCard').hidden = !on; if (!on) return;
+  const st = { new: 'Message not sent yet', sent: 'Waiting for their reply', ready: 'Ready for the video 🎬' };
+  $('igList').innerHTML = igPeople().map(p => `<div class="igp"><span class="nm">${esc(p.name)}<span class="k">@${esc(p.handle)} · ${st[p.st] || ''}</span></span>
+    <button class="${p.st === 'ready' ? 'go' : ''}" onclick="igVideo('${p.id}')">Send video</button><button onclick="igOpen('reply','${p.id}')">They replied</button><button class="x" onclick="igDel('${p.id}')" aria-label="Remove">✕</button></div>`).join('');
+}
+function igDel(id) { if (!confirm('Remove from your Instagram list?')) return; igSave(igPeople().filter(x => x.id !== id)); renderIg(); }
+function igSetKind(k) { igKindV = k; [...$('igKind').children].forEach(x => x.classList.toggle('on', x.dataset.k === k)); }
+function igOpen(mode, id) {
+  igMode = mode; igCur = id ? igPeople().find(x => x.id === id) : null;
+  $('igErr').textContent = ''; $('igOut').innerHTML = '';
+  const rep = mode === 'reply' && igCur;
+  $('igT').textContent = rep ? `Reply to ${igCur.name.split(' ')[0]}` : 'First message';
+  $('igS').textContent = rep ? 'Paste what they wrote. I’ll give you 3 ways to answer.' : 'Look at their page first. Tell me one real thing you noticed and I’ll write 3 openers. No link yet.';
+  $('igWho').hidden = !!rep; $('igRepF').hidden = !rep;
+  if (!rep) { $('igName').value = ''; $('igHandle').value = ''; $('igAbout').value = ''; igSetKind(null); }
+  else { $('igSent').value = igCur.sent || ''; $('igReply').value = ''; $('igAbout').value = igCur.about || ''; }
+  $('igAboutF').hidden = !!rep; $('igGo').textContent = '✨ Write it'; $('igSheet').hidden = false;
+}
+$('igNew').onclick = () => igOpen('opener');
+$('igX').onclick = () => { $('igSheet').hidden = true; };
+$('igKind').onclick = e => { const b = e.target.closest('button'); if (b) igSetKind(b.dataset.k); };
+$('igGo').onclick = async () => { $('igErr').textContent = '';
+  let p = igCur;
+  if (igMode === 'opener') {
+    const name = $('igName').value.trim(), handle = igH($('igHandle').value);
+    if (!name) return $('igErr').textContent = 'Enter their name';
+    if (!/^[a-z0-9._]{1,30}$/.test(handle)) return $('igErr').textContent = 'Enter their Instagram username';
+    if (!igKindV) return $('igErr').textContent = 'Product or Business?';
+    if ($('igAbout').value.trim().length < 3) return $('igErr').textContent = 'Tell me one thing you noticed on their page';
+    p = igPeople().find(x => x.handle === handle) || { id: Math.random().toString(36).slice(2, 10), st: 'new' };
+    Object.assign(p, { name, handle, kind: igKindV, about: $('igAbout').value.trim(), at: Date.now() }); igCur = p;
+  } else if (!$('igReply').value.trim()) return $('igErr').textContent = 'Paste what they wrote back';
+  $('igGo').disabled = true; $('igGo').textContent = 'Writing…';
+  try {
+    const r = await api('/ig/write', igMode === 'opener' ? { mode: 'opener', name: p.name, kind: p.kind, about: p.about } : { mode: 'reply', name: p.name, kind: p.kind, about: p.about, sent: $('igSent').value, reply: $('igReply').value });
+    if (igMode === 'opener') igUpsert(p);
+    if (r.ready) { p.st = 'ready'; igUpsert(p); }
+    igShow(p, r);
+  } catch (x) { $('igErr').textContent = x.message; } finally { $('igGo').disabled = false; $('igGo').textContent = '✨ Write 3 more'; } };
+function igShow(p, r) {
+  $('igOut').innerHTML = r.options.map((m, i) => `<div class="igo"><div class="msg">${esc(m)}</div><a class="btn" href="https://ig.me/m/${esc(p.handle)}" target="_blank" rel="noopener" data-i="${i}">📋 Copy & open Instagram</a></div>`).join('')
+    + (r.tip ? `<div class="igtip">💡 ${esc(r.tip)}</div>` : '')
+    + (r.ready ? `<button class="btn" type="button" style="background:var(--gold);color:#2a1700" onclick="igVideo('${p.id}')">🎬 They're ready. Send the Blueprint video</button>` : '');
+  $('igOut').querySelectorAll('a[data-i]').forEach(a => a.onclick = async () => { const m = r.options[+a.dataset.i];
+    try { await navigator.clipboard.writeText(m); toast('Copied ✓ Paste it in their DM'); } catch { prompt('Copy this message:', m); }
+    const q = igPeople().find(x => x.id === p.id) || p; q.sent = m; if (q.st !== 'ready') q.st = 'sent'; igUpsert(q); });
+}
+function igVideo(id) { const p = igPeople().find(x => x.id === id); if (!p) return;
+  $('igSheet').hidden = true;
+  if ($('fAdd').hidden) return toast('You already have your 5 today 🔥 Send it tomorrow');
+  sendVia = 'dm'; [...$('aVia').children].forEach(y => y.classList.toggle('on', y.dataset.v === 'dm')); $('aCh').value = 'instagram'; renderBeta();
+  $('aName').value = p.name; $('aHandle').value = p.handle; kind = p.kind; [...$('aKind').children].forEach(x => x.classList.toggle('on', x.dataset.k === p.kind));
+  $('fAdd').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Filled in ✓ Tap Send the Blueprint');
+}
 // App updates (AJ 11/9): bump APP_V here AND in version.json on every release. Phones see the banner and reload fresh — no sign-out needed.
 const APP_V = '2026-12-03c';
 // AJ 11/14: every release says what changed. Keep APP_NOTES in sync with "notes" in version.json.
