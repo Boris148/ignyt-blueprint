@@ -361,7 +361,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
       <p class="sub" id="bOut" style="font-size:13px;margin-top:10px;font-weight:700"></p>
     </div>
     <div class="card fl"><div class="lbl">🏆 Rank-up flyer</div>
-      <p class="sub" style="font-size:13px;margin:6px 0 12px">Pick the rank, type their name and add their photo. The flyer is made right here on your phone, ready to post.</p>
+      <p class="sub" style="font-size:13px;margin:6px 0 12px">Pick the rank, type their name and add their photo. The flyer is made right here on your phone, ready to post, and it's added to Saturday's huddle automatically.</p>
       <select id="fRank"><option value="silver">Silver</option><option value="gold">Gold</option><option value="platinum">Platinum</option><option value="diamond">Diamond</option><option value="ignyt5">IGNYT 5</option></select>
       <input id="fName" maxlength="40" placeholder="Their full name" style="margin-top:10px" autocomplete="off">
       <label class="btn ghost" style="display:block;text-align:center;margin-top:10px;cursor:pointer">📷 <span id="fPl">Choose their photo</span><input id="fPhoto" type="file" accept="image/*" hidden></label>
@@ -1067,11 +1067,13 @@ $('fSave').onclick = async () => { if (fBusy) return; const nm = $('fName').valu
   if (!fImg) return $('fOut').textContent = 'Add their photo first.';
   fBusy = true; await fDraw();
   const r = $('fRank').selectedOptions[0].textContent, fn = ('Blueprint ' + r + ' ' + nm).replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-') + '.jpg';
+  const rk = $('fRank').value, img = $('fCv').toDataURL('image/jpeg', 0.85);   // AJ 12/9: every flyer is also kept for Saturday's huddle deck
+  const up = api('/admin/flyer', { rank: rk, name: nm, img }).then(() => ' Also added to Saturday\'s huddle.', () => ' (Could not add it to the huddle. Check your connection and save again.)');
   $('fCv').toBlob(async b => { fBusy = false; if (!b) return $('fOut').textContent = 'Could not make the image. Try again.';
     const file = new File([b], fn, { type: 'image/jpeg' });
-    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); $('fOut').textContent = 'Done ✓'; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); $('fOut').textContent = 'Done ✓' + await up; return; } } catch (e) { if (e && e.name === 'AbortError') { $('fOut').textContent = (await up).trim(); return; } }
     const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = fn; document.body.appendChild(a); a.click(); a.remove();
-    $('fOut').textContent = 'Saved ✓ Check your downloads.'; }, 'image/jpeg', 0.92); };
+    $('fOut').textContent = 'Saved ✓ Check your downloads.' + await up; }, 'image/jpeg', 0.92); };
 
 // AJ 11/10: remove a team member for good (account, sends, streak, devices). Two confirms, because it can't be undone.
 async function delMember(id) { const r = (aRows || []).find(x => x.id === id); if (!r) return;
