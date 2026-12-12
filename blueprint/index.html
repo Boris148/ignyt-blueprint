@@ -362,7 +362,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
     </div>
     <div class="card fl"><div class="lbl">🏆 Rank-up flyer</div>
       <p class="sub" style="font-size:13px;margin:6px 0 12px">Pick the rank, type their name and add their photo. The flyer is made right here on your phone, ready to post, and it's added to Saturday's huddle automatically.</p>
-      <select id="fRank"><option value="silver">Silver</option><option value="gold">Gold</option><option value="platinum">Platinum</option><option value="diamond">Diamond</option><option value="ignyt5">IGNYT 5</option><option value="welcome">Welcome to The Blueprint</option></select>
+      <select id="fRank"><option value="silver">Silver</option><option value="gold">Gold</option><option value="platinum">Platinum</option><option value="diamond">Diamond</option><option value="ignyt5">IGNYT 5</option><option value="welcome">Welcome to The Blueprint</option><option value="welcomecb" id="fCb" hidden disabled>Welcome · Caribbean</option></select>
       <input id="fName" maxlength="40" placeholder="Their full name" style="margin-top:10px" autocomplete="off">
       <label class="btn ghost" style="display:block;text-align:center;margin-top:10px;cursor:pointer">📷 <span id="fPl">Choose their photo</span><input id="fPhoto" type="file" accept="image/*" hidden></label>
       <div id="fAdj" hidden style="margin-top:8px"><div class="rl">Zoom</div><input type="range" id="fZoom" min="100" max="300" value="115">
@@ -1026,6 +1026,8 @@ async function renderAdmin() {
   document.querySelectorAll('#vAdmin .ao').forEach(e => e.hidden = L);
   if (L) { $('aH1').innerHTML = '<b>Blueprint</b> <span class="i">Visionary.</span>'; $('aSub').textContent = '🏆 Your Visionary tools, for your hard work. Your team only: everyone who joined on your invite link, and everyone they bring in.';
     $('rpNote').textContent = 'Your team\u2019s numbers only, no names and no dollar amounts. Updates every time you open it.'; $('aPsub').textContent = 'Search the prospects your team has sent, by name or phone. Removing frees the number so it can be sent again.'; }
+  const cb = me.user.admin || /^triston green$/i.test((me.user.name || '').trim());   // AJ 12/12: Caribbean Welcome flyer, Triston's community (+ admin)
+  $('fCb').hidden = $('fCb').disabled = !cb; if (!cb && $('fRank').value === 'welcomecb') $('fRank').value = 'welcome';
   renderReport();
   fDraw();
   if (!aRows) { $('aList').innerHTML = '<p class="sub">Loading…</p>'; try { aRows = await api('/admin'); } catch (x) { $('aList').innerHTML = `<p class="sub">${esc(x.message)}</p>`; return; } }
@@ -1037,13 +1039,13 @@ async function renderAdmin() {
 $('aQ').oninput = () => renderAdmin();
 // AJ 11/19: rank-up flyer maker (dark style, approved 11/19). Background art is pre-rendered per rank in /blueprint/flyers/;
 // the photo + name are drawn here on a canvas, so it works offline on the phone and nothing is uploaded.
-const FLY = { ph: { x: 330, y: 210, d: 420 }, cy: 743, max: 940 }, fBg = {}; let fImg = null, fBusy = false;
+const FLY = { ph: { x: 330, y: 210, d: 420 }, cy: 743, max: 940 }, FLYCB = { ph: { x: 330, y: 198, d: 421 }, cy: 743, max: 900 }, fBg = {}; let fImg = null, fBusy = false;
 const fLoad = r => fBg[r] || (fBg[r] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete fBg[r]; no(new Error('Could not load the flyer art. Check your connection.')); }; i.src = '/blueprint/flyers/' + r + '.jpg?v=2'; }));
 async function fDraw() {
   const c = $('fCv'), x = c.getContext('2d'), r = $('fRank').value; let bg;
   try { bg = await fLoad(r); } catch (e) { $('fOut').textContent = e.message; return; }
   x.clearRect(0, 0, 1080, 1350); x.drawImage(bg, 0, 0, 1080, 1350);
-  const { x: px, y: py, d } = FLY.ph;
+  const LY = r === 'welcomecb' ? FLYCB : FLY, { x: px, y: py, d } = LY.ph;   // AJ 12/12: Caribbean art has its own circle
   if (fImg) { x.save(); x.beginPath(); x.arc(px + d / 2, py + d / 2, d / 2, 0, Math.PI * 2); x.closePath(); x.clip();
     const z = $('fZoom').value / 100, sc = Math.max(d / fImg.width, d / fImg.height) * z, w = fImg.width * sc, h = fImg.height * sc;
     x.drawImage(fImg, px - (w - d) * ($('fX').value / 100), py - (h - d) * ($('fY').value / 100), w, h); x.restore(); }
@@ -1052,9 +1054,9 @@ async function fDraw() {
   x.textAlign = 'center'; x.textBaseline = 'middle'; const lt = r === 'ignyt5';   // AJ 11/19: IGNYT 5 uses the bright (light) design, so the name is dark ink
   x.fillStyle = lt ? (raw ? '#16120f' : 'rgba(22,18,15,.3)') : (raw ? '#fff' : 'rgba(255,255,255,.3)');
   if ('letterSpacing' in x) x.letterSpacing = '-1.5px';
-  x.font = font(fs); while (x.measureText(name).width > FLY.max && fs > 36) { fs -= 2; x.font = font(fs); }
-  if (r === 'welcome' && raw) { x.shadowColor = 'rgba(90,25,4,.35)'; x.shadowBlur = 18; x.shadowOffsetY = 4; }   // AJ 12/12: orange Welcome flyer, white name with soft ember shadow
-  x.fillText(name, 540, FLY.cy + 2); x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0;
+  x.font = font(fs); while (x.measureText(name).width > LY.max && fs > 36) { fs -= 2; x.font = font(fs); }
+  if ((r === 'welcome' || r === 'welcomecb') && raw) { x.shadowColor = 'rgba(90,25,4,.35)'; x.shadowBlur = 18; x.shadowOffsetY = 4; }   // AJ 12/12: orange Welcome flyer, white name with soft ember shadow
+  x.fillText(name, 540, LY.cy + 2); x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0;
   if ('letterSpacing' in x) x.letterSpacing = '0px';
 }
 $('fRank').onchange = $('fName').oninput = $('fZoom').oninput = $('fX').oninput = $('fY').oninput = () => fDraw();
@@ -1067,7 +1069,7 @@ $('fSave').onclick = async () => { if (fBusy) return; const nm = $('fName').valu
   if (!nm) return $('fOut').textContent = 'Type their name first.';
   if (!fImg) return $('fOut').textContent = 'Add their photo first.';
   fBusy = true; await fDraw();
-  const r = $('fRank').value === 'welcome' ? 'Welcome' : $('fRank').selectedOptions[0].textContent, fn = ('Blueprint ' + r + ' ' + nm).replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-') + '.jpg';
+  const r = $('fRank').value === 'welcome' ? 'Welcome' : $('fRank').value === 'welcomecb' ? 'Welcome Caribbean' : $('fRank').selectedOptions[0].textContent, fn = ('Blueprint ' + r + ' ' + nm).replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-') + '.jpg';
   const rk = $('fRank').value, img = $('fCv').toDataURL('image/jpeg', 0.85);   // AJ 12/9: every flyer is also kept for Saturday's huddle deck
   const up = api('/admin/flyer', { rank: rk, name: nm, img }).then(() => ' Also added to Saturday\'s huddle.', () => ' (Could not add it to the huddle. Check your connection and save again.)');
   $('fCv').toBlob(async b => { fBusy = false; if (!b) return $('fOut').textContent = 'Could not make the image. Try again.';
@@ -1258,7 +1260,7 @@ function igVideo(id) { const p = igPeople().find(x => x.id === id); if (!p) retu
   $('fAdd').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Filled in ✓ Tap Send the Blueprint');
 }
 // App updates (AJ 11/9): bump APP_V here AND in version.json on every release. Phones see the banner and reload fresh — no sign-out needed.
-const APP_V = '2026-12-12a';
+const APP_V = '2026-12-12b';
 // AJ 11/14: every release says what changed. Keep APP_NOTES in sync with "notes" in version.json.
 const APP_NOTES = ["<b>Messenger opens the app (beta):</b> pick DM → Messenger, type their name the way it shows on Facebook, and the Messenger app opens. No username, no Facebook login.", "<b>Updates install themselves:</b> when you tap a notification (or OK on its pop-up), the app grabs the newest version automatically. No more tapping \"Get latest update\".", "<b>Every country is in the picker:</b> text a prospect anywhere in the world. Tap the flag next to the number and pick their country."];
 const notesHtml = n => n && n.length ? '<ul>' + n.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
