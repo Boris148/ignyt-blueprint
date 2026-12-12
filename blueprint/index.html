@@ -362,7 +362,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
     </div>
     <div class="card fl"><div class="lbl">🏆 Rank-up flyer</div>
       <p class="sub" style="font-size:13px;margin:6px 0 12px">Pick the rank, type their name and add their photo. The flyer is made right here on your phone, ready to post, and it's added to Saturday's huddle automatically.</p>
-      <select id="fRank"><option value="silver">Silver</option><option value="gold">Gold</option><option value="platinum">Platinum</option><option value="diamond">Diamond</option><option value="ignyt5">IGNYT 5</option></select>
+      <select id="fRank"><option value="silver">Silver</option><option value="gold">Gold</option><option value="platinum">Platinum</option><option value="diamond">Diamond</option><option value="ignyt5">IGNYT 5</option><option value="welcome">Welcome to The Blueprint</option></select>
       <input id="fName" maxlength="40" placeholder="Their full name" style="margin-top:10px" autocomplete="off">
       <label class="btn ghost" style="display:block;text-align:center;margin-top:10px;cursor:pointer">📷 <span id="fPl">Choose their photo</span><input id="fPhoto" type="file" accept="image/*" hidden></label>
       <div id="fAdj" hidden style="margin-top:8px"><div class="rl">Zoom</div><input type="range" id="fZoom" min="100" max="300" value="115">
@@ -1053,7 +1053,8 @@ async function fDraw() {
   x.fillStyle = lt ? (raw ? '#16120f' : 'rgba(22,18,15,.3)') : (raw ? '#fff' : 'rgba(255,255,255,.3)');
   if ('letterSpacing' in x) x.letterSpacing = '-1.5px';
   x.font = font(fs); while (x.measureText(name).width > FLY.max && fs > 36) { fs -= 2; x.font = font(fs); }
-  x.fillText(name, 540, FLY.cy + 2);
+  if (r === 'welcome' && raw) { x.shadowColor = 'rgba(90,25,4,.35)'; x.shadowBlur = 18; x.shadowOffsetY = 4; }   // AJ 12/12: orange Welcome flyer, white name with soft ember shadow
+  x.fillText(name, 540, FLY.cy + 2); x.shadowColor = 'transparent'; x.shadowBlur = 0; x.shadowOffsetY = 0;
   if ('letterSpacing' in x) x.letterSpacing = '0px';
 }
 $('fRank').onchange = $('fName').oninput = $('fZoom').oninput = $('fX').oninput = $('fY').oninput = () => fDraw();
@@ -1066,7 +1067,7 @@ $('fSave').onclick = async () => { if (fBusy) return; const nm = $('fName').valu
   if (!nm) return $('fOut').textContent = 'Type their name first.';
   if (!fImg) return $('fOut').textContent = 'Add their photo first.';
   fBusy = true; await fDraw();
-  const r = $('fRank').selectedOptions[0].textContent, fn = ('Blueprint ' + r + ' ' + nm).replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-') + '.jpg';
+  const r = $('fRank').value === 'welcome' ? 'Welcome' : $('fRank').selectedOptions[0].textContent, fn = ('Blueprint ' + r + ' ' + nm).replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-') + '.jpg';
   const rk = $('fRank').value, img = $('fCv').toDataURL('image/jpeg', 0.85);   // AJ 12/9: every flyer is also kept for Saturday's huddle deck
   const up = api('/admin/flyer', { rank: rk, name: nm, img }).then(() => ' Also added to Saturday\'s huddle.', () => ' (Could not add it to the huddle. Check your connection and save again.)');
   $('fCv').toBlob(async b => { fBusy = false; if (!b) return $('fOut').textContent = 'Could not make the image. Try again.';
@@ -1257,7 +1258,7 @@ function igVideo(id) { const p = igPeople().find(x => x.id === id); if (!p) retu
   $('fAdd').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Filled in ✓ Tap Send the Blueprint');
 }
 // App updates (AJ 11/9): bump APP_V here AND in version.json on every release. Phones see the banner and reload fresh — no sign-out needed.
-const APP_V = '2026-12-03c';
+const APP_V = '2026-12-12a';
 // AJ 11/14: every release says what changed. Keep APP_NOTES in sync with "notes" in version.json.
 const APP_NOTES = ["<b>Messenger opens the app (beta):</b> pick DM → Messenger, type their name the way it shows on Facebook, and the Messenger app opens. No username, no Facebook login.", "<b>Updates install themselves:</b> when you tap a notification (or OK on its pop-up), the app grabs the newest version automatically. No more tapping \"Get latest update\".", "<b>Every country is in the picker:</b> text a prospect anywhere in the world. Tap the flag next to the number and pick their country."];
 const notesHtml = n => n && n.length ? '<ul>' + n.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
