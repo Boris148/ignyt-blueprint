@@ -42,7 +42,10 @@ h1 em{font-style:normal;color:var(--or)}
 .soft{text-align:center;margin:28px 0 8px;font-size:16px;color:#4a423b}
 .soft a{font-weight:900;color:var(--or);text-decoration:none;border-bottom:2px solid rgba(240,90,30,.3)}
 .vid{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000;margin-top:14px}
-.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vid video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+.snd{position:absolute;left:10px;top:10px;z-index:2;display:none;align-items:center;gap:8px;background:var(--or);color:#fff;border:0;border-radius:999px;padding:9px 14px;font:900 14px/1 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap}
+.snd.on{display:flex}
+.vid video::cue{font-size:15px;background:rgba(0,0,0,.72)}
 .cap{margin-top:10px;font-size:14px;color:var(--mut)}
 .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
 @media(max-width:560px){.tgrid{grid-template-columns:repeat(2,1fr);gap:10px}.t b{font-size:14px}.t span{font-size:12.5px}}
@@ -77,7 +80,7 @@ footer b{color:#fff}
  <div class="card" id="watch">
   <div class="kick">Watch this first</div>
   <h2>What IGNYT is, from AJ</h2>
-  <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/yLL8KyuA8co?rel=0&amp;modestbranding=1&amp;playsinline=1&amp;cc_load_policy=1" title="IGNYT product overview with AJ Jordan" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+  <div class="vid"><video id="ajv" src="/assets/video/reset/aj-overview.mp4" poster="/assets/video/reset/aj-overview.jpg" controls playsinline webkit-playsinline preload="auto" title="IGNYT product overview with AJ Jordan"><track kind="captions" src="/assets/video/reset/aj-overview.vtt" srclang="en" label="English" default></video><button class="snd" id="ajsnd" type="button">&#128264; Tap for sound</button></div>
   <p class="cap">AJ walks through what's in IGNYT, how to take it and the ways to get started. About 18 minutes.</p>
  </div>
 
@@ -158,5 +161,25 @@ if (SRC==='sms'||SRC==='email') {
 }
 // tag every CTA so we can see which path people take
 document.querySelectorAll('a.cta').forEach(function(a){var u=new URL(a.href,location.href);u.searchParams.set('utm_source','reset');u.searchParams.set('utm_medium',SRC);u.searchParams.set('utm_campaign','welcome-video');u.searchParams.set('utm_content',a.dataset.c);a.href=u.pathname+u.search;a.addEventListener('click',function(){try{fbq('trackCustom','ResetCTA',{choice:a.dataset.c,src:SRC})}catch(e){}});});
+</script>
+<script>
+// AJ 12/15: AJ's video plays by itself as soon as the page opens (raw file, not YouTube).
+// Browsers only allow autoplay WITH sound in some cases, so: try with sound, else play muted
+// with captions and a "Tap for sound" button that restarts from the top with sound.
+(function(){
+  var v=document.getElementById('ajv'), b=document.getElementById('ajsnd'); if(!v) return;
+  var showCaps=function(on){try{v.textTracks[0].mode=on?'showing':'hidden'}catch(e){}};
+  function mutedStart(){v.muted=true;showCaps(true);var p=v.play();b.classList.add('on');if(p&&p.catch)p.catch(function(){b.classList.remove('on')});}
+  function start(){v.muted=false;var p=v.play();if(p&&p.catch)p.catch(mutedStart);}
+  b.addEventListener('click',function(){if(v.currentTime<90)v.currentTime=0;v.muted=false;v.play();b.classList.remove('on');try{fbq('trackCustom','AJVideoUnmute',{src:SRC})}catch(e){}});
+  v.addEventListener('volumechange',function(){if(!v.muted)b.classList.remove('on')});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+  // pause AJ while a customer video plays, and vice versa
+  document.querySelectorAll('.t video').forEach(function(t){t.addEventListener('play',function(){v.pause();b.classList.remove('on')});});
+  v.addEventListener('play',function(){document.querySelectorAll('.t video').forEach(function(t){t.pause()});});
+  // watch depth to the pixel (25/50/75/95%)
+  var marks=[25,50,75,95],sent={};
+  v.addEventListener('timeupdate',function(){if(!v.duration)return;var pc=v.currentTime/v.duration*100;marks.forEach(function(m){if(pc>=m&&!sent[m]){sent[m]=1;try{fbq('trackCustom','AJVideo',{pct:m,muted:v.muted,src:SRC})}catch(e){}}});});
+})();
 </script>
 </body></html>
