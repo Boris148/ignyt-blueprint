@@ -41,6 +41,23 @@ h1 em{font-style:normal;color:var(--or)}
 .call .when span{background:#2b2019;border:1px solid #3a2f27;border-radius:999px;padding:8px 13px;font-size:14px;font-weight:800}
 .soft{text-align:center;margin:28px 0 8px;font-size:16px;color:#4a423b}
 .soft a{font-weight:900;color:var(--or);text-decoration:none;border-bottom:2px solid rgba(240,90,30,.3)}
+.vid{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;background:#000;margin-top:14px}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cap{margin-top:10px;font-size:14px;color:var(--mut)}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:560px){.tgrid{grid-template-columns:repeat(2,1fr);gap:10px}.t b{font-size:14px}.t span{font-size:12.5px}}
+.t video{width:100%;aspect-ratio:4/5;border-radius:12px;background:#000;display:block;object-fit:cover}
+.t b{display:block;margin-top:8px;font-size:15px}
+.t span{display:block;font-size:14px;color:var(--mut);line-height:1.35}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+.opt{border:1px solid var(--line);border-radius:16px;padding:18px 16px;display:flex;flex-direction:column}
+.opt h3{font-size:20px;font-weight:900;letter-spacing:-.3px}
+.opt p{margin-top:8px;font-size:15px;color:#4a423b;flex:1}
+.price{font-size:15px;font-weight:800;margin-top:6px}
+.btn{display:block;text-align:center;margin-top:14px;background:var(--or);color:#fff;text-decoration:none;font-weight:900;font-size:16px;padding:14px 12px;border-radius:999px;box-shadow:0 10px 22px rgba(240,90,30,.25)}
+.btn.dk{background:var(--ink);box-shadow:none}
+.fine{margin-top:12px;font-size:12.5px;color:var(--mut)}
 footer{background:var(--ink);color:#bfb3a7;font-size:12.5px;padding:28px 0 36px;margin-top:40px}
 footer p{margin-top:10px}
 footer b{color:#fff}
@@ -54,6 +71,36 @@ footer b{color:#fff}
   <h1 id="hi">You're in. <em>Day 1 is in your inbox.</em></h1>
   <p class="lead">Here it is right now too, so you can start tomorrow morning.</p>
   <p class="tip">Don't see the email in 5 minutes? Check Promotions or Spam and move it to your inbox so you don't miss Day 2. It comes from AJ Jordan.</p>
+ </div>
+
+
+ <div class="card" id="watch">
+  <div class="kick">Watch this first</div>
+  <h2>What IGNYT is, from AJ</h2>
+  <div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/yLL8KyuA8co?rel=0&amp;modestbranding=1&amp;playsinline=1&amp;cc_load_policy=1" title="IGNYT product overview with AJ Jordan" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+  <p class="cap">AJ walks through what's in IGNYT, how to take it and the ways to get started. About 18 minutes.</p>
+ </div>
+
+ <div class="card" id="stories">
+  <div class="kick">Real customers</div>
+  <h2>In their own words</h2>
+  <div class="tgrid">
+   <div class="t"><video src="/assets/video/reset/laura.mp4" poster="/assets/video/reset/laura.jpg" controls playsinline preload="none"></video><b>Laura</b><span>Supplement after supplement. Then one stick.</span></div>
+   <div class="t"><video src="/assets/video/reset/dwayne.mp4" poster="/assets/video/reset/dwayne.jpg" controls playsinline preload="none"></video><b>Dwayne</b><span>"I figured it was just another claim."</span></div>
+   <div class="t"><video src="/assets/video/reset/wyndi.mp4" poster="/assets/video/reset/wyndi.jpg" controls playsinline preload="none"></video><b>Wyndi</b><span>"I'm a stimulant girl." Or she was.</span></div>
+   <div class="t"><video src="/assets/video/reset/theresa.mp4" poster="/assets/video/reset/theresa.jpg" controls playsinline preload="none"></video><b>Theresa</b><span>Kept backup products. Never needed them.</span></div>
+   <div class="t"><video src="/assets/video/reset/dayna.mp4" poster="/assets/video/reset/dayna.jpg" controls playsinline preload="none"></video><b>Dayna</b><span>30 years as a wellness coach. This got her attention.</span></div>
+  </div>
+  <p class="fine">Individual experiences. Results vary.</p>
+ </div>
+
+ <div class="card" id="start">
+  <div class="kick">Two ways to start</div>
+  <h2>Pick the one that fits you</h2>
+  <div class="two">
+   <div class="opt"><h3>Try IGNYT</h3><div class="price">30-day supply · $159.95</div><p>One stick in the morning, plus the Challenge app, the community and AJ's weekly call. Covered by the 30-day promise.</p><a class="btn cta" data-c="buy" href="/shop/">Get IGNYT &rarr;</a></div>
+   <div class="opt"><h3>Become a partner</h3><div class="price">Free 15-minute call with AJ</div><p>Want to share IGNYT and build with AJ's team? Book a quick call and AJ will walk you through how it works.</p><a class="btn dk cta" data-c="partner" href="/call/">Book a call with AJ &rarr;</a></div>
+  </div>
  </div>
 
  <div class="card" id="day1">
@@ -81,11 +128,11 @@ footer b{color:#fff}
   <p style="font-size:14px">You'll get the Zoom link before the call.</p>
  </div>
 
- <p class="soft">Want to start the full 30 days now? <a href="/shop/">See IGNYT →</a></p>
+ <p class="soft">Ready for the full 30 days? <a class="cta" data-c="buy-bottom" href="/shop/">Get IGNYT →</a></p>
 </div>
 
 <footer><div class="w">
- <b>The Blueprint to Wellness</b> · Independent ORYGN Brand Partner. IGNYT™ and ProGo® are trademarks of their respective owners.
+ <b>The Blueprint to Wellness</b> · AJ Jordan is an independent ORYGN Brand Partner. IGNYT™ and ProGo® are trademarks of their respective owners.
  <p>The Morning Reset shares general everyday habits and is not medical advice. Check with a healthcare professional before making changes to your routine. IGNYT is for adults 18+ and contains fish (salmon). Individual experiences vary.</p>
  <p>Questions? Reply to any email and a real person will answer.</p>
 </div></footer>
@@ -100,5 +147,16 @@ if (/[?&]src=form\b/.test(location.search)) {
   var h=document.getElementById('hi'); if (h) h.innerHTML="You're in. <em>Here's Day 1.</em>";
   var t=document.querySelector('.tip'); if (t) t.textContent="AJ will text you shortly to welcome you. Day 1 is also on its way to your inbox from AJ Jordan. Not there in 5 minutes? Check Promotions or Spam.";
 }
+</script>
+<script>
+// ?src=sms / ?src=email: they came from the Day 0 text or Email 1, so lead with the video
+var SRC=(location.search.match(/[?&]src=([a-z0-9_-]+)/i)||[])[1]||'web';
+if (SRC==='sms'||SRC==='email') {
+  var h2=document.getElementById('hi'); if (h2) h2.innerHTML="Glad you're here. <em>Watch this first.</em>";
+  var l=document.querySelector('.lead'); if (l) l.textContent="AJ's walkthrough is right below, then real customers and your two ways to start.";
+  var t2=document.querySelector('.tip'); if (t2) t2.remove();
+}
+// tag every CTA so we can see which path people take
+document.querySelectorAll('a.cta').forEach(function(a){var u=new URL(a.href,location.href);u.searchParams.set('utm_source','reset');u.searchParams.set('utm_medium',SRC);u.searchParams.set('utm_campaign','welcome-video');u.searchParams.set('utm_content',a.dataset.c);a.href=u.pathname+u.search;a.addEventListener('click',function(){try{fbq('trackCustom','ResetCTA',{choice:a.dataset.c,src:SRC})}catch(e){}});});
 </script>
 </body></html>
