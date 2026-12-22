@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Book a free call with AJ · The Blueprint</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/drop.svg">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--or:#f05a1e;--ink:#16120f;--mut:#6f665d;--line:#e6dccc;--sand:#f6f1e9}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Helvetica,Arial,sans-serif;color:var(--ink);background:var(--sand);line-height:1.45;-webkit-font-smoothing:antialiased}
+.w{max-width:520px;margin:0 auto;padding:22px 18px 40px}
+.aj{display:flex;gap:14px;align-items:center}
+.aj img{width:74px;height:74px;border-radius:50%;object-fit:cover;object-position:50% 20%;flex:none}
+h1{font-size:28px;line-height:1.08;letter-spacing:-.6px;font-weight:900}
+.sub{margin-top:14px;font-size:17px;color:#4a423b}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin-top:18px}
+h2{font-size:19px;font-weight:900}
+.tz{font-size:14px;color:var(--mut);margin-top:2px}
+.days{display:flex;gap:8px;overflow-x:auto;margin:14px -16px 0;padding:0 16px 6px;-webkit-overflow-scrolling:touch}
+button{font:inherit;color:inherit;cursor:pointer}
+.day{flex:none;min-width:70px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:9px 6px;text-align:center;font-size:14px;color:var(--mut)}
+.day b{display:block;font-size:18px;color:var(--ink)}
+.day.on{background:var(--ink);border-color:var(--ink);color:#d9cfc4}.day.on b{color:#fff}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.time{min-height:48px;border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:800;font-size:15.5px}
+.time.on{background:var(--or);border-color:var(--or);color:#fff}
+label{display:block;font-weight:800;font-size:15px;margin-top:14px}
+input{width:100%;margin-top:6px;font:inherit;font-size:17px;padding:13px 14px;border:1px solid #d8ccba;border-radius:12px;background:#fff;color:var(--ink)}
+.go{width:100%;margin-top:16px;min-height:54px;border:0;border-radius:999px;background:var(--or);color:#fff;font-weight:900;font-size:17px}
+.go[disabled]{opacity:.55}
+.pick{font-size:17px;font-weight:800}
+.note{font-size:14px;color:var(--mut);margin-top:12px}
+.err{color:#b3261e;font-weight:700;margin-top:12px;font-size:15px}
+.lnk{background:none;border:0;text-decoration:underline;color:var(--mut);font-size:14px;margin-top:12px;padding:6px 0}
+.hp{position:absolute;left:-9999px}
+[hidden]{display:none!important}
+</style></head><body><div class="w">
+<div class="aj"><img src="/shop/img/aj.webp" alt="AJ Jordan" width="74" height="74"><h1 id="h">Talk with AJ. 15 minutes, free.</h1></div>
+<p class="sub" id="sub">Pick a time and AJ calls your phone. No Zoom, no app. Bring any question about the Reset or IGNYT.</p>
+<div class="card" id="c1"><h2>Pick a time</h2><p class="tz" id="tz"></p><div class="days" id="days"></div><div class="times" id="times"><p class="note">Loading open times…</p></div></div>
+<form class="card" id="c2" hidden novalidate>
+ <p class="pick" id="pick"></p>
+ <p class="note" id="known" hidden></p>
+ <div id="fields">
+  <label>First name<input id="first" autocomplete="given-name" maxlength="40"></label>
+  <label>Phone AJ should call<input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></label>
+  <label>Email (optional)<input id="email" type="email" autocomplete="email" maxlength="120"></label>
+ </div>
+ <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <p class="err" id="err" role="alert" hidden></p>
+ <button class="go" id="go">Book my call</button>
+ <button class="lnk" type="button" id="other" hidden>Use a different number</button>
+ <p class="note">We'll text you a confirmation and a reminder before the call. Msg &amp; data rates may apply. Reply STOP to opt out. <a href="/privacy/">Privacy</a></p>
+</form>
+<div class="card" id="c3" hidden><h2>You're booked.</h2><p class="sub" id="done"></p></div>
+</div>
+<script>
+(function(){
+var API='https://ignyt-call.hireboris.workers.dev',q=new URLSearchParams(location.search),c=q.get('c')||'',src=q.get('src')||q.get('utm_medium')||(c?'text':'web'),$=function(i){return document.getElementById(i)};
+var all=[],start=null,known=false,seen={};
+function hit(step){if(seen[step])return;seen[step]=1;try{navigator.sendBeacon(API+'/hit',JSON.stringify({page:'call',src:src,step:step}))}catch(e){}}
+function fmt(d,o){return new Intl.DateTimeFormat('en-US',o).format(d)}
+function key(d){return fmt(d,{year:'numeric',month:'2-digit',day:'2-digit'})}
+function err(m){$('err').textContent=m||'';$('err').hidden=!m}
+hit('view');
+var z=(fmt(new Date(),{timeZoneName:'long'}).split(', ')[1]||'').replace(/^[\d/]+\s*/,'');$('tz').textContent='Times are in your time zone'+(z?' ('+z+')':'')+'.';
+if(c)fetch(API+'/who?c='+encodeURIComponent(c)).then(function(r){return r.json()}).then(function(k){
+  if(!k.first)return; $('h').textContent=k.first+', talk with AJ. 15 minutes, free.'; $('first').value=k.first;
+  if(k.tail){known=true;$('known').textContent='AJ will call you at your number ending in '+k.tail+'.';$('known').hidden=false;$('fields').hidden=true;$('other').hidden=false}
+}).catch(function(){});
+$('other').onclick=function(){known=false;$('known').hidden=true;$('fields').hidden=false;$('other').hidden=true;$('phone').focus()};
+function load(){return fetch(API+'/slots').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){all=(d.slots||[]).map(function(s){return new Date(s)});if(!all.length)throw 0;days()}).catch(function(){$('times').innerHTML='<p class="note">We could not load the times. Refresh the page, or just reply to our text and we will book it for you.</p>'})}
+function days(){var ks=[];$('days').innerHTML='';all.forEach(function(d){var k=key(d);if(ks.indexOf(k)>=0)return;ks.push(k);var b=document.createElement('button');b.type='button';b.className='day';b.innerHTML=fmt(d,{weekday:'short'})+'<b>'+fmt(d,{day:'numeric'})+'</b>'+fmt(d,{month:'short'});b.onclick=function(){show(k,b)};$('days').appendChild(b)});show(ks[0],$('days').firstChild)}
+function show(k,b){[].forEach.call($('days').children,function(x){x.classList.toggle('on',x===b)});$('times').innerHTML='';start=null;$('c2').hidden=true;
+ all.filter(function(d){return key(d)===k}).forEach(function(d){var t=document.createElement('button');t.type='button';t.className='time';t.textContent=fmt(d,{hour:'numeric',minute:'2-digit'});t.onclick=function(){[].forEach.call($('times').children,function(x){x.classList.toggle('on',x===t)});start=d;hit('pick');err('');$('pick').textContent=fmt(d,{weekday:'long',month:'long',day:'numeric'})+' at '+fmt(d,{hour:'numeric',minute:'2-digit'});$('c2').hidden=false;$('c2').scrollIntoView({behavior:'smooth',block:'center'})};$('times').appendChild(t)})}
+$('c2').onsubmit=function(e){e.preventDefault();if(!start)return;hit('form');err('');$('go').disabled=true;$('go').textContent='Booking…';
+ fetch(API+'/book',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({start:start.toISOString(),c:known?c:'',first:$('first').value,phone:$('phone').value,email:$('email').value,website:$('website').value})}).then(function(r){return r.json()}).then(function(d){
+  if(d.ok){hit('booked');$('done').textContent='AJ will call you '+fmt(start,{weekday:'long',month:'long',day:'numeric'})+' at '+fmt(start,{hour:'numeric',minute:'2-digit'})+' your time. A confirmation text is on its way.';$('c1').hidden=$('c2').hidden=true;$('sub').hidden=true;$('c3').hidden=false;scrollTo(0,0);return}
+  if(d.retry){load().then(function(){$('c2').hidden=false;$('pick').textContent='Please pick another time above.';err(d.error)})}else err(d.error||'Please try again.')
+ }).catch(function(){err('No connection. Please try again.')}).then(function(){$('go').disabled=false;$('go').textContent='Book my call'})};
+load();
+})();
+</script></body></html>

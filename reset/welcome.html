@@ -182,4 +182,15 @@ document.querySelectorAll('a.cta').forEach(function(a){var u=new URL(a.href,loca
   v.addEventListener('timeupdate',function(){if(!v.duration)return;var pc=v.currentTime/v.duration*100;marks.forEach(function(m){if(pc>=m&&!sent[m]){sent[m]=1;try{fbq('trackCustom','AJVideo',{pct:m,muted:v.muted,src:SRC})}catch(e){}}});});
 })();
 </script>
+<script>
+// step counts (anonymous, Boris 12/22): page view, AJ video start + depth, button taps
+(function(){
+  var U='https://ignyt-call.hireboris.workers.dev/hit',seen={},hit=function(step){if(seen[step])return;seen[step]=1;try{navigator.sendBeacon(U,JSON.stringify({page:'welcome',src:SRC,step:step}))}catch(e){}};
+  hit('view');
+  document.querySelectorAll('a.cta').forEach(function(a){a.addEventListener('click',function(){hit('cta-'+a.dataset.c)})});
+  var v=document.getElementById('ajv');if(!v)return;
+  v.addEventListener('playing',function(){hit('video-start')});
+  v.addEventListener('timeupdate',function(){if(!v.duration)return;var p=v.currentTime/v.duration*100;[25,50,75,95].forEach(function(m){if(p>=m)hit('video-'+m)})});
+})();
+</script>
 </body></html>
