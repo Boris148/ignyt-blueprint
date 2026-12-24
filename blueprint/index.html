@@ -414,7 +414,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
   <div style="font-size:44px;margin-top:10px">✨</div><div class="ppt">Your app just got an update</div>
   <div class="ppm" id="wnNotes"></div>
   <button class="btn" id="wnOk" type="button">Got it</button></div></div>
-<div class="pop" id="pop" hidden><div class="ppc"><div class="ppk" id="popK">Prospect update</div><div class="ppt" id="popT"></div><div class="ppb" id="popB"></div><div class="ppm" id="popMore"></div>
+<div class="pop" id="pop" hidden><div class="ppc"><div class="ppk" id="popK">Prospect update</div><img id="popImg" alt="" hidden style="display:block;width:auto;max-width:100%;max-height:52vh;margin:12px auto 0;border-radius:14px"><div class="ppt" id="popT"></div><div class="ppb" id="popB"></div><div class="ppm" id="popMore"></div>
   <button class="btn" id="popGo" type="button">👥 Follow up now</button><button class="btn ghost" id="popOk" type="button">Got it</button></div></div>
 <div class="pop" id="grPop" hidden style="z-index:86"><div class="ppc qod"><div class="ppk">Gratitude Sunday</div>
   <div style="font-size:44px;margin-top:10px">🙏</div><div class="ppt">What are you grateful for today?</div>
@@ -1260,7 +1260,7 @@ function igVideo(id) { const p = igPeople().find(x => x.id === id); if (!p) retu
   $('fAdd').scrollIntoView({ behavior: 'smooth', block: 'center' }); toast('Filled in ✓ Tap Send the Blueprint');
 }
 // App updates (AJ 11/9): bump APP_V here AND in version.json on every release. Phones see the banner and reload fresh — no sign-out needed.
-const APP_V = '2026-12-12b';
+const APP_V = '2026-12-24a';
 // AJ 11/14: every release says what changed. Keep APP_NOTES in sync with "notes" in version.json.
 const APP_NOTES = ["<b>Messenger opens the app (beta):</b> pick DM → Messenger, type their name the way it shows on Facebook, and the Messenger app opens. No username, no Facebook login.", "<b>Updates install themselves:</b> when you tap a notification (or OK on its pop-up), the app grabs the newest version automatically. No more tapping \"Get latest update\".", "<b>Every country is in the picker:</b> text a prospect anywhere in the world. Tap the flag next to the number and pick their country."];
 const notesHtml = n => n && n.length ? '<ul>' + n.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '';
@@ -1286,6 +1286,8 @@ checkUpd(); document.addEventListener('visibilitychange', () => { if (!document.
 // Time-bound reminders (calls / daily) only pop if they're under 2h old, so nobody opens the app to a stale "starts in 5 min".
 const POP_K = { prospect: 'Prospect update', call: 'Blueprint call', daily: 'Your daily 5', news: 'The Blueprint', note: 'Notification', notify: 'Notifications are off', gratitude: 'Gratitude Wall' };
 let popA = null;
+// AJ 12/24: flyer shown inside a broadcast pop-up, matched by title.
+const POP_IMG = [['Merry Christmas to the Blueprint', '/blueprint/img/xmas-2026.jpg', 'Merry Christmas to the Blueprint Family. Tonight\'s IGNYT Your Life call is postponed.']];
 function noticeAlerts() { const list = me.alerts || [], top = list.length ? list[0].id : 0; let last = localStorage.getItem('ig5_alert_id');
   if (last === null) { localStorage.setItem('ig5_alert_id', String(top)); return; }
   const fresh = list.filter(a => a.id > +last && !((a.kind === 'call' || a.kind === 'daily') && Date.now() - a.at > 2 * 3600e3)
@@ -1294,6 +1296,7 @@ function noticeAlerts() { const list = me.alerts || [], top = list.length ? list
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const a = popA = fresh[0], kind = a.kind || 'prospect';
   $('popK').textContent = POP_K[kind] || 'Notification'; $('popT').textContent = a.title; $('popB').textContent = a.body || '';
+  const pi = POP_IMG.find(x => kind === 'news' && String(a.title).includes(x[0])), im = $('popImg'); im.style.display = pi ? 'block' : 'none'; im.hidden = !pi; if (pi) { im.alt = pi[2]; im.src = pi[1]; }
   $('popMore').innerHTML = fresh.slice(1, 6).map(x => '• ' + esc(x.title)).join('<br>') + (fresh.length > 6 ? `<br>+ ${fresh.length - 6} more` : '');
   const grOpen = kind === 'gratitude' && me.gratitude && me.gratitude.sunday && !me.gratitude.mine;   // AJ 11/22: an opening to share if they haven't
   const go = kind === 'gratitude' ? (grOpen ? '✍️ Share what I’m grateful for' : '🙏 See the Gratitude Wall') : kind === 'notify' ? '🔔 Turn on notifications' : kind === 'prospect' ? '👥 Follow up now' : kind === 'call' && a.url ? '🔴 Join on Zoom' : kind === 'daily' ? '🔥 Get my 5 in' : '';
