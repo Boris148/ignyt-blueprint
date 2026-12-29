@@ -36,6 +36,10 @@ input:focus{outline:2px solid #f05a1e;outline-offset:1px}
 .btn{display:block;width:100%;margin-top:20px;padding:16px;border:0;border-radius:9px;background:#d9480f;color:#fff;font-family:inherit;font-weight:800;font-size:17px;line-height:1.2;text-align:center;text-decoration:none;cursor:pointer}
 .btn:hover{background:#bf3d0a}.btn:disabled{opacity:.6}.btn.alt{background:none;color:#16120f;border:1.5px solid #cbbeae;margin-top:10px;padding:13px;font-size:15px}
 a:focus-visible,button:focus-visible{outline:3px solid #ffb48f;outline-offset:2px}
+.aj{display:flex;align-items:center;gap:14px;width:100%;margin-top:18px;padding:13px 15px;border:0;border-radius:12px;background:#16120f;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.aj svg{flex:none;width:46px;height:46px}.aj span{flex:1;min-width:0}.aj b{display:block;font-size:16px;line-height:1.25}.aj small{color:#c9beb2;font-size:13.5px}
+.aj i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:8px;overflow:hidden}.aj u{display:block;height:100%;width:0;background:var(--or)}
+#ok{outline:none}
 .err{color:#b3200b!important;font-weight:700}.fine{font-size:12.5px!important}
 .fine a{color:inherit}.hp{position:absolute;left:-9999px}
 section.w{padding-top:64px;padding-bottom:64px}
@@ -74,6 +78,8 @@ footer a{color:inherit}
    </form>
    <div id="ok" hidden tabindex="-1">
     <h2>You're in<span id="nm"></span>.</h2><p>Wednesday, December 30 at 9 PM CST. We're emailing you these details too.</p>
+    <button class="aj" id="aj" type="button" aria-label="Play a message from AJ"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#f05a1e"/><path id="ic" d="M18 14l15 9-15 9z" fill="#fff"/></svg><span><b>A message from AJ</b><small id="tm">Tap to listen · 0:34</small><i><u id="pg"></u></i></span></button>
+    <audio id="au" src="aj-welcome.mp3" preload="none"></audio>
     <a class="btn" href="https://us06web.zoom.us/j/3854807771">Open the Zoom room</a>
     <p>Meeting ID: <b>385 480 7771</b></p>
     <a class="btn alt" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Goal%20Setting%20Workshop%20with%20AJ%20Jordan&amp;dates=20261231T030000Z/20261231T040000Z&amp;location=https%3A%2F%2Fus06web.zoom.us%2Fj%2F3854807771&amp;details=Bring%20a%20journal%20and%20pen%2C%20dedicate%20one%20hour%2C%20camera%20on.">Add to Google Calendar</a>
@@ -95,6 +101,13 @@ function at(z,d){var o={hour:'numeric',minute:'2-digit'};if(z)o.timeZone=z;if(d)
 $('t').innerHTML=[['Eastern','America/New_York'],['Central','America/Chicago'],['Mountain','America/Denver'],['Pacific','America/Los_Angeles'],['United Kingdom','Europe/London'],['Nigeria','Africa/Lagos'],['Scandinavia','Europe/Stockholm'],['South Africa','Africa/Johannesburg'],['Malaysia, Singapore','Asia/Kuala_Lumpur'],['Japan','Asia/Tokyo']].map(function(r){return '<div><span>'+r[0]+'</span><b>'+at(r[1],'short')+'</b></div>'}).join('');
 if(at('','long')!==at('America/Chicago','long'))$('local').textContent=' That is '+at('','long')+' your time.';
 if(Date.now()>+EVENT+36e5){$('f').hidden=true;$('over').hidden=false}
+// #aj = the "Hear a message from AJ" button in the confirmation email
+else if(location.hash==='#aj'){$('f').hidden=true;$('ok').hidden=false}
+var au=$('au');function sec(n){n=Math.max(0,Math.round(n));return Math.floor(n/60)+':'+('0'+n%60).slice(-2)}
+function ui(){var p=!au.paused&&!au.ended;$('ic').setAttribute('d',p?'M15 14h6v18h-6zM25 14h6v18h-6z':'M18 14l15 9-15 9z');$('aj').setAttribute('aria-label',(p?'Pause':'Play')+' a message from AJ')}
+$('aj').onclick=function(){if(au.paused)au.play().catch(function(){$('tm').textContent='Could not play. Tap to try again.'});else au.pause()};
+['play','pause','ended'].forEach(function(e){au.addEventListener(e,ui)});
+au.addEventListener('timeupdate',function(){if(!au.duration)return;$('pg').style.width=100*au.currentTime/au.duration+'%';$('tm').textContent=au.ended?'Tap to listen again':sec(au.duration-au.currentTime)+' left'});
 function bad(m){$('err').textContent=m;$('err').hidden=false;$('go').disabled=false;$('go').textContent='RSVP for the workshop'}
 $('f').addEventListener('submit',function(e){e.preventDefault();$('err').hidden=true;
  var d={first:$('first').value.trim(),last:$('last').value.trim(),email:$('email').value.trim(),company:$('company').value};
