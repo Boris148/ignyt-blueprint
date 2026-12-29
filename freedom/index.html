@@ -71,7 +71,7 @@ footer a{color:inherit}
    <div class="ev">Goal Setting Workshop</div>
    <div class="when">Wednesday, Dec 30 <b>9 PM CST</b></div>
    <p class="sub">Live on Zoom with AJ Jordan.<span id="local"></span></p>
-   <button class="vid" id="vid" type="button" hidden><span><img src="aj-face.jpg" alt="" width="112" height="112"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#f05a1e"/><path d="M18 14l15 9-15 9z" fill="#fff"/></svg></span><span><b>Watch AJ's invitation</b><small>51 seconds</small></span></button>
+   <button class="vid" id="vid" type="button"><span><img src="aj-face.jpg" alt="" width="112" height="112"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#f05a1e"/><path d="M18 14l15 9-15 9z" fill="#fff"/></svg></span><span><b>Watch AJ's invitation</b><small>51 seconds</small></span></button>
   </div>
   <div class="card">
    <form id="f" novalidate>
@@ -117,8 +117,7 @@ function ui(){var p=!au.paused&&!au.ended;$('ic').setAttribute('d',p?'M15 14h6v1
 $('aj').onclick=function(){if(au.paused)au.play().catch(function(){$('tm').textContent='Could not play. Tap to try again.'});else au.pause()};
 ['play','pause','ended'].forEach(function(e){au.addEventListener(e,ui)});
 au.addEventListener('timeupdate',function(){if(!au.duration)return;$('pg').style.width=100*au.currentTime/au.duration+'%';$('tm').textContent=au.ended?'Tap to listen again':sec(au.duration-au.currentTime)+' left'});
-// AJ's video invitation: preview only until AJ says go (then drop the ?preview check)
-if(/[?&]preview=1/.test(location.search))$('vid').hidden=false;
+// AJ's video invitation (live 12/29)
 function shut(){$('vv').pause();$('vm').hidden=true;document.body.style.overflow=''}
 $('vid').onclick=function(){$('vm').hidden=false;document.body.style.overflow='hidden';$('vv').play().catch(function(){});$('vx').focus()};
 $('vx').onclick=function(){shut();$('vid').focus()};
