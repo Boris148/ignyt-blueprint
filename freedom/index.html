@@ -47,6 +47,11 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffb48f;outline-offset:2p
 #sb span{position:absolute;left:0;right:0;bottom:0;height:50px;display:flex;align-items:center;justify-content:center;gap:9px;background:#1a1714;color:#fff;font-size:17px;font-weight:800}
 #sb svg{width:21px;height:21px;flex:none}#sb.on span{font-size:15px;font-weight:700}.v{padding-bottom:49px}
 #go2{display:none}
+.tz{margin-top:22px;padding:15px 17px 17px;background:#fff;border-left:4px solid var(--or);border-radius:4px 10px 10px 4px;box-shadow:0 10px 30px rgba(60,35,15,.1)}
+.tz span{font:italic 400 17px Georgia,serif;color:var(--mut)}.tz b{display:block;font-size:22px;letter-spacing:-.02em;line-height:1.2}
+.tz label{font-weight:400;font-size:14px;line-height:1.4;color:var(--mut);margin:9px 0 7px}
+select{width:100%;font:inherit;font-size:16px;padding:10px 36px 10px 12px;border:1.5px solid #ddd2c4;border-radius:9px;color:var(--ink);-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1714' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 11px center/18px no-repeat}
+select:focus{outline:2px solid #f05a1e;outline-offset:1px}.t div.me span,.t div.me b{color:#b83c0a;font-weight:800}
 .err{color:#b3200b!important;font-weight:700}.fine{font-size:12.5px!important}
 .fine a{color:inherit}.hp{position:absolute;left:-9999px}
 section.w{padding-top:64px;padding-bottom:64px}
@@ -75,7 +80,9 @@ footer a{color:inherit}
    <h1><em>Your freedom begins with</em>Your Blueprint.</h1>
    <div class="ev">Goal Setting Workshop</div>
    <div class="when">Wednesday, Dec 30 <b>9 PM CST</b></div>
-   <p class="sub">Live on Zoom with AJ Jordan.<span id="local"></span></p>
+   <p class="sub">Live on Zoom with AJ Jordan.</p>
+   <div class="tz"><span>Your time</span><b id="lt">Wednesday, Dec 30 at 9:00 PM CST</b>
+    <label for="tz">We matched this to your clock. Not right? Choose your time zone:</label><select id="tz"></select></div>
   </div>
   <div class="card">
    <form id="f" novalidate>
@@ -89,7 +96,7 @@ footer a{color:inherit}
     <p class="fine">We use your details to register you and email you about this workshop. <a href="/privacy/">Privacy</a></p>
    </form>
    <div id="ok" hidden tabindex="-1">
-    <h2>You're in<span id="nm"></span>.</h2><p>Wednesday, December 30 at 9 PM CST. We're emailing you these details too.</p>
+    <h2>You're in<span id="nm"></span>.</h2><p><b id="lt2">Wednesday, Dec 30 at 9:00 PM CST</b><br>We're emailing you these details too.</p>
     <button class="aj" id="aj" type="button" aria-label="Play a message from AJ"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#f05a1e"/><path id="ic" d="M18 14l15 9-15 9z" fill="#fff"/></svg><span><b>A message from AJ</b><small id="tm">Tap to listen · 0:34</small><i><u id="pg"></u></i></span></button>
     <audio id="au" src="aj-welcome.mp3" preload="none"></audio>
     <a class="btn" href="https://us06web.zoom.us/j/3854807771">Open the Zoom room</a>
@@ -110,9 +117,17 @@ footer a{color:inherit}
 <footer>AJ Jordan · @IAmArdriaJordan · <a href="/privacy/">Privacy</a></footer>
 <script>
 var EVENT=new Date('2026-12-30T21:00:00-06:00'),$=function(i){return document.getElementById(i)};
-function at(z,d){var o={hour:'numeric',minute:'2-digit'};if(z)o.timeZone=z;if(d)o.weekday=d;return EVENT.toLocaleString('en-US',o)}
-$('t').innerHTML=[['Eastern','America/New_York'],['Central','America/Chicago'],['Mountain','America/Denver'],['Pacific','America/Los_Angeles'],['United Kingdom','Europe/London'],['Nigeria','Africa/Lagos'],['Scandinavia','Europe/Stockholm'],['South Africa','Africa/Johannesburg'],['Malaysia, Singapore','Asia/Kuala_Lumpur'],['Japan','Asia/Tokyo']].map(function(r){return '<div><span>'+r[0]+'</span><b>'+at(r[1],'short')+'</b></div>'}).join('');
-if(at('','long')!==at('America/Chicago','long'))$('local').textContent=' That is '+at('','long')+' your time.';
+function at(z,d){var o={hour:'numeric',minute:'2-digit',timeZone:z};if(d)o.weekday=d;return EVENT.toLocaleString('en-US',o)}
+var Z=[['Eastern','America/New_York'],['Central','America/Chicago'],['Mountain','America/Denver'],['Pacific','America/Los_Angeles'],['United Kingdom','Europe/London'],['Nigeria','Africa/Lagos'],['Scandinavia','Europe/Stockholm'],['South Africa','Africa/Johannesburg'],['Malaysia, Singapore','Asia/Kuala_Lumpur'],['Japan','Asia/Tokyo']],
+MORE=[['Arizona','America/Phoenix'],['Alaska','America/Anchorage'],['Hawaii','Pacific/Honolulu'],['Mexico City','America/Mexico_City'],['Jamaica','America/Jamaica'],['Puerto Rico','America/Puerto_Rico'],['Brazil','America/Sao_Paulo'],['Ghana','Africa/Accra'],['Central Europe','Europe/Berlin'],['Kenya','Africa/Nairobi'],['Dubai','Asia/Dubai'],['India','Asia/Kolkata'],['Thailand, Vietnam','Asia/Bangkok'],['Indonesia (Jakarta)','Asia/Jakarta'],['Philippines','Asia/Manila'],['Hong Kong, China','Asia/Hong_Kong'],['Sydney','Australia/Sydney'],['New Zealand','Pacific/Auckland']];
+var mine='America/Chicago';try{mine=Intl.DateTimeFormat().resolvedOptions().timeZone||mine;at(mine)}catch(e){mine='America/Chicago'}
+var zone=mine;
+function hint(z){var k=Z.concat(MORE).filter(function(r){return r[1]===z})[0];return k?k[0]:z==='Asia/Calcutta'?'India':z.split('/').pop().replace(/_/g,' ')}
+$('tz').innerHTML='<option value="'+mine+'">My clock ('+hint(mine)+')</option>'+Z.concat(MORE).map(function(r){return '<option value="'+r[1]+'">'+r[0]+' · '+at(r[1],'short')+'</option>'}).join('');
+function local(){var o={timeZone:zone},l=EVENT.toLocaleDateString('en-US',Object.assign({weekday:'long',month:'short',day:'numeric'},o))+' at '+at(zone);
+ $('lt').textContent=l;$('lt2').textContent=l+' your time';
+ $('t').innerHTML=Z.map(function(r){return '<div'+(r[1]===zone?' class="me"':'')+'><span>'+r[0]+(r[1]===zone?' (you)':'')+'</span><b>'+at(r[1],'short')+'</b></div>'}).join('')}
+$('tz').onchange=function(){zone=this.value;local()};local();
 if(Date.now()>+EVENT+36e5){$('f').hidden=true;$('over').hidden=false}
 // #aj = the "Hear a message from AJ" button in the confirmation email
 else if(location.hash==='#aj'){$('f').hidden=true;$('ok').hidden=false}
@@ -136,7 +151,7 @@ if('IntersectionObserver'in window)new IntersectionObserver(function(e){seen=e[0
 $('go2').onclick=function(e){e.preventDefault();$('f').scrollIntoView({block:'start',behavior:'smooth'});$('first').focus({preventScroll:true})};
 function bad(m){$('err').textContent=m;$('err').hidden=false;$('go').disabled=false;$('go').textContent='RSVP for the workshop'}
 $('f').addEventListener('submit',function(e){e.preventDefault();$('err').hidden=true;
- var d={first:$('first').value.trim(),last:$('last').value.trim(),email:$('email').value.trim(),company:$('company').value};
+ var d={first:$('first').value.trim(),last:$('last').value.trim(),email:$('email').value.trim(),company:$('company').value,tz:zone};
  if(!d.first||!d.last)return bad('Please enter your first and last name.');
  if(!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(d.email))return bad('Please enter a valid email address.');
  $('go').disabled=true;$('go').textContent='Saving your seat...';
