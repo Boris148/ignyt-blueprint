@@ -40,6 +40,13 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffb48f;outline-offset:2p
 .aj svg{flex:none;width:46px;height:46px}.aj span{flex:1;min-width:0}.aj b{display:block;font-size:16px;line-height:1.25}.aj small{color:#c9beb2;font-size:13.5px}
 .aj i{display:block;height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:8px;overflow:hidden}.aj u{display:block;height:100%;width:0;background:var(--or)}
 #ok{outline:none}
+.vid{display:flex;align-items:center;gap:18px;margin-top:26px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.vid span{position:relative;flex:none}.vid img{display:block;width:112px;height:112px;border-radius:50%;object-fit:cover;box-shadow:0 12px 34px rgba(0,0,0,.5)}
+.vid svg{position:absolute;right:-6px;bottom:-2px;width:46px;height:46px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.vid b{display:block;font-size:21px;letter-spacing:-.02em;line-height:1.2}.vid small{display:block;font-size:15px;color:var(--mut);margin-top:4px}
+#vm{position:fixed;inset:0;z-index:20;background:rgba(6,4,3,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+#vm video{flex:0 1 auto;min-height:0;max-width:100%;max-height:calc(100dvh - 150px);aspect-ratio:9/16;border-radius:12px;background:#000}
+#vm .btn{margin:0;max-width:340px}#vx{align-self:flex-end;min-height:44px;padding:0 6px;border:0;background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}
 .err{color:#b3200b!important;font-weight:700}.fine{font-size:12.5px!important}
 .fine a{color:inherit}.hp{position:absolute;left:-9999px}
 section.w{padding-top:64px;padding-bottom:64px}
@@ -64,6 +71,7 @@ footer a{color:inherit}
    <div class="ev">Goal Setting Workshop</div>
    <div class="when">Wednesday, Dec 30 <b>9 PM CST</b></div>
    <p class="sub">Live on Zoom with AJ Jordan.<span id="local"></span></p>
+   <button class="vid" id="vid" type="button" hidden><span><img src="aj-face.jpg" alt="" width="112" height="112"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#f05a1e"/><path d="M18 14l15 9-15 9z" fill="#fff"/></svg></span><span><b>Watch AJ's invitation</b><small>51 seconds</small></span></button>
   </div>
   <div class="card">
    <form id="f" novalidate>
@@ -94,6 +102,7 @@ footer a{color:inherit}
  <div><strong>Dedicate one hour</strong><p>One full hour for your future. This is live, so be there on time.</p></div>
  <div><strong>Have your camera on</strong><p>Join from a spot where you can be seen and stay focused.</p></div></div></section>
 <section class="w" style="padding-top:0"><h3>What time is it for you?</h3><div class="t" id="t"></div></section>
+<div id="vm" role="dialog" aria-modal="true" aria-label="A video message from AJ" hidden><button id="vx" type="button">Close</button><video id="vv" src="aj-invite.mp4" preload="none" playsinline controls></video><button class="btn" id="vs" type="button">Save my seat</button></div>
 <footer>The Blueprint with AJ Jordan · <a href="/privacy/">Privacy</a></footer>
 <script>
 var EVENT=new Date('2026-12-30T21:00:00-06:00'),$=function(i){return document.getElementById(i)};
@@ -108,6 +117,13 @@ function ui(){var p=!au.paused&&!au.ended;$('ic').setAttribute('d',p?'M15 14h6v1
 $('aj').onclick=function(){if(au.paused)au.play().catch(function(){$('tm').textContent='Could not play. Tap to try again.'});else au.pause()};
 ['play','pause','ended'].forEach(function(e){au.addEventListener(e,ui)});
 au.addEventListener('timeupdate',function(){if(!au.duration)return;$('pg').style.width=100*au.currentTime/au.duration+'%';$('tm').textContent=au.ended?'Tap to listen again':sec(au.duration-au.currentTime)+' left'});
+// AJ's video invitation: preview only until AJ says go (then drop the ?preview check)
+if(/[?&]preview=1/.test(location.search))$('vid').hidden=false;
+function shut(){$('vv').pause();$('vm').hidden=true;document.body.style.overflow=''}
+$('vid').onclick=function(){$('vm').hidden=false;document.body.style.overflow='hidden';$('vv').play().catch(function(){});$('vx').focus()};
+$('vx').onclick=function(){shut();$('vid').focus()};
+$('vs').onclick=function(){shut();if(!$('f').hidden){$('f').scrollIntoView({block:'center'});$('first').focus({preventScroll:true})}};
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('vm').hidden)$('vx').onclick()});
 function bad(m){$('err').textContent=m;$('err').hidden=false;$('go').disabled=false;$('go').textContent='RSVP for the workshop'}
 $('f').addEventListener('submit',function(e){e.preventDefault();$('err').hidden=true;
  var d={first:$('first').value.trim(),last:$('last').value.trim(),email:$('email').value.trim(),company:$('company').value};
