@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Blueprint//Goal Setting Workshop//EN
+BEGIN:VEVENT
+UID:goal-workshop-20261230@ignythub.com
+DTSTAMP:20261229T000000Z
+DTSTART:20261231T030000Z
+DTEND:20261231T040000Z
+SUMMARY:Goal Setting Workshop with AJ Jordan (live on Zoom)
+LOCATION:https://us06web.zoom.us/j/3854807771
+DESCRIPTION:Zoom ID 385 480 7771. Bring a journal and pen\, dedicate one hour\, camera on.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Goal Setting Workshop in 30 minutes
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
